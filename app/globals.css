@@ -44,6 +44,8 @@
 html {
   scroll-behavior: smooth;
 }
+/* Lenis drives the wheel; native smoothing on top of it would fight */
+html.lenis { scroll-behavior: auto; }
 
 body {
   font-family: var(--font-body);
@@ -203,6 +205,85 @@ html[data-cursor] .cursor { opacity: 1; }
 @media (min-width: 768px) {
   .page-panel { left: var(--dx); top: var(--dy); width: var(--dw); height: var(--dh); clip-path: var(--dc); }
 }
+
+/* ---------- Loader: once per visitor, compositor-only so it stays smooth while the page boots ---------- */
+
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  overflow: hidden;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  animation: loader-bail 0s 8s forwards;
+}
+html[data-seen] .loader:not([data-out]) { display: none; }
+html:not([data-seen]) .loader-lock { height: 100svh; overflow: hidden; }
+.loader[data-out] { background: transparent; pointer-events: none; }
+@keyframes loader-bail { to { visibility: hidden; } }
+
+.loader-wipe { position: absolute; inset: -20% -30%; transform: translate3d(var(--from), 0, 0) skewX(var(--lean)); animation: loader-wipe 0.5s cubic-bezier(0.7, 0, 0.15, 1) forwards; }
+@keyframes loader-wipe { to { transform: translate3d(0, 0, 0) skewX(var(--lean)); } }
+.loader[data-out] .loader-wipe { visibility: hidden; }
+
+.loader-wedge { position: absolute; inset: 0; transform: translate3d(calc(var(--ux) * 110vmax), calc(var(--uy) * 110vmax), 0) rotate(var(--spin)); animation: loader-shut 0.55s 1.2s cubic-bezier(0.6, 0, 0.1, 1) forwards; }
+@keyframes loader-shut { to { transform: none; } }
+.loader[data-out] .loader-wedge { animation: loader-burst 0.8s cubic-bezier(0.55, 0, 0.7, 0.4) forwards; }
+@keyframes loader-burst {
+  from { transform: none; }
+  to { transform: translate3d(calc(var(--ux) * 105vmax), calc(var(--uy) * 105vmax), 0) rotate(var(--spin)) scale(1.35); }
+}
+
+.loader-logo { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%) scale(0); animation: loader-logo 0.6s 0.2s cubic-bezier(0.2, 1.7, 0.4, 1) forwards, loader-knock 0.35s 1.62s ease-out; }
+@keyframes loader-logo { from { transform: translate(-50%, -50%) scale(3) rotate(-14deg); opacity: 0; } to { transform: translate(-50%, -50%); opacity: 1; } }
+@keyframes loader-knock { 30% { transform: translate(-50%, -50%) scale(1.16) rotate(3deg); } }
+.loader-text { position: absolute; inset-inline: 0; top: 64%; text-align: center; opacity: 0; animation: loader-in 0.3s 1.65s forwards; }
+@keyframes loader-in { to { opacity: 1; } }
+.loader[data-out] .loader-logo { animation: loader-through 0.55s cubic-bezier(0.6, 0, 0.8, 0.5) forwards; }
+@keyframes loader-through { from { transform: translate(-50%, -50%); opacity: 1; } 60% { opacity: 1; } to { transform: translate(-50%, -50%) scale(7); opacity: 0; } }
+.loader[data-out] .loader-text { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-wipe { display: none; }
+  .loader-wedge { transform: none; }
+  .loader-logo { transform: translate(-50%, -50%); }
+  .loader-text { opacity: 1; }
+  .loader[data-out] { display: none; }
+}
+
+/* ---------- Team: the masks ---------- */
+
+/* Off by default; on while [data-masked], and on hover where there is a real pointer */
+.hero-art { --on: 0; perspective: 700px; }
+.hero-art[data-masked] { --on: 1; }
+@media (hover: hover) {
+  .hero-art:hover { --on: 1; }
+}
+.hero-photo { transform-origin: var(--hx, 50%) var(--hy, 50%); transform: scale(calc(1 + var(--on) * 0.05)); transition: transform 0.5s var(--ease-drop); }
+.hero-tint { background: var(--tint); mix-blend-mode: multiply; opacity: calc(var(--on) * 0.9); transition: opacity 0.25s; }
+/* Speed lines that leave the head clear */
+.hero-rays {
+  background: repeating-conic-gradient(from 3deg at var(--hx, 50%) var(--hy, 50%), var(--color-ink) 0 2.2deg, transparent 2.6deg 9deg, var(--color-ink) 9.4deg 10.4deg, transparent 10.8deg 17deg);
+  mask-image: radial-gradient(circle at var(--hx, 50%) var(--hy, 50%), transparent 42%, #000 78%);
+  opacity: var(--on);
+  transform: scale(calc(1.5 - var(--on) * 0.5));
+  transition: opacity 0.2s, transform 0.45s var(--ease-drop);
+}
+.mask-turn { transform: rotateY(calc(var(--look-x, 0) * 16deg)) rotateX(calc(var(--look-y, 0) * -11deg)); transition: transform 0.18s ease-out; }
+/* Two halves fly in from the sides, overshoot and lock */
+.mask-half {
+  opacity: var(--on);
+  transform: translate(calc((1 - var(--on)) * var(--side) * 170px), calc((1 - var(--on)) * -46px)) rotate(calc((1 - var(--on)) * var(--side) * 38deg));
+  transition: transform 0.4s cubic-bezier(0.3, 1.35, 0.5, 1), opacity 0.14s;
+}
+.mask-left { --side: -1; }
+.mask-right { --side: 1; }
+/* The eyes light up once it has shut */
+.mask-eye { opacity: var(--on); transition: opacity 0.05s; }
+@media (hover: hover) {
+  .hero-art:hover .mask-eye { animation: mask-power 0.5s 0.22s steps(1) both; }
+}
+@keyframes mask-power { 0% { opacity: 0; } 20% { opacity: 1; } 35% { opacity: 0.15; } 55% { opacity: 1; } 70% { opacity: 0.4; } 85%, 100% { opacity: 1; } }
 
 /* ---------- FAQ: the answer is spoken ---------- */
 

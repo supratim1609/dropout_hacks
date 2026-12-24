@@ -1,3 +1,6 @@
+/** No sponsors or partners are confirmed yet. Set to true to bring both home page sections back. */
+export const SHOW_ALLIANCE: boolean = false;
+
 export interface Sponsor {
     name: string;
     logo: string;

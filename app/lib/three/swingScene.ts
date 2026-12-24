@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { pickQuality } from "./quality";
+import { Governor, pickQuality } from "./quality";
 import { planeVert, postFrag, postVert, riftFrag, skyFrag, webFrag, webVert } from "./shaders";
 import { cityFrag, cityVert, letterFrag, letterVert, roadFrag, strandFrag, strandVert, STREET } from "./swingShaders";
 import type { RiftPalette } from "./riftScene";
@@ -10,6 +10,8 @@ interface SwingOptions {
     /** Resolved CSS font family for the 3D lettering */
     font: string;
     compact: boolean;
+    /** Ink of the section that follows, which the last leg wipes into */
+    exit: "uPrimary" | "uSecondary";
 }
 
 interface Gate {
@@ -82,11 +84,10 @@ export class SwingScene {
     private pluck = 0;
     private frame = 0;
     private last = 0;
-    private ratio: number;
-    private floor: number;
+    private ratio = 1;
+    private governor: Governor;
     private size = { w: 1, h: 1 };
     private portrait: boolean | null = null;
-    private slowFrames = 0;
     private options: SwingOptions;
 
     constructor(canvas: HTMLCanvasElement, options: SwingOptions) {
@@ -95,8 +96,7 @@ export class SwingScene {
         this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance", failIfMajorPerformanceCaveat: true });
         this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
         const quality = pickQuality(compact);
-        this.ratio = quality.ratio;
-        this.floor = quality.floor;
+        this.governor = new Governor(quality);
         this.goal = { uPrimary: ink(palette.primary), uSecondary: ink(palette.secondary), uAccent: ink(palette.accent), uBg: ink(palette.bg) };
         this.settlePalette(1);
 
@@ -121,7 +121,7 @@ export class SwingScene {
                 uFar: { value: this.camera.far },
                 uSplit: { value: 0.006 },
                 uWipe: { value: 0 },
-                uWipeColor: this.uniforms.uPrimary,
+                uWipeColor: this.uniforms[options.exit],
                 uFocus: { value: new THREE.Vector2(0.5, 0.5) },
             },
         });
@@ -402,6 +402,7 @@ export class SwingScene {
 
     resize(w: number, h: number) {
         this.size = { w, h };
+        this.ratio = this.governor.ratioFor(w, h);
         this.renderer.setPixelRatio(this.ratio);
         this.renderer.setSize(w, h, false);
         const rw = Math.max(2, Math.round(w * this.ratio));
@@ -432,12 +433,7 @@ export class SwingScene {
         this.last = performance.now();
         const loop = (now: number) => {
             this.frame = requestAnimationFrame(loop);
-            this.slowFrames = now - this.last > 26 ? this.slowFrames + 1 : Math.max(0, this.slowFrames - 0.5);
-            if (this.slowFrames > 24 && this.ratio > this.floor) {
-                this.ratio = Math.max(this.floor, this.ratio - 0.25);
-                this.slowFrames = 0;
-                this.resize(this.size.w, this.size.h);
-            }
+            if (this.governor.sample(now - this.last)) this.resize(this.size.w, this.size.h);
             const dt = Math.min(0.05, (now - this.last) / 1000);
             this.last = now;
             this.update(dt);
@@ -457,7 +453,7 @@ export class SwingScene {
         this.uniforms.uPulse.value *= Math.exp(-dt * 2.6);
         this.pluck *= Math.exp(-dt * 1.9);
         this.easedPointer.lerp(this.pointer, 1 - Math.exp(-dt * 4));
-        this.eased = this.eased < 0 ? this.progress : this.eased + (this.progress - this.eased) * (1 - Math.exp(-dt * 6));
+        this.eased = this.eased < 0 ? this.progress : this.eased + (this.progress - this.eased) * (1 - Math.exp(-dt * 11));
     }
 
     private render() {

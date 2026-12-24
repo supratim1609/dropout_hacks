@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { pickQuality } from "./quality";
+import { Governor, pickQuality } from "./quality";
 import {
     planeVert, postFrag, postVert, riftFrag, shardFrag, shardVert, skyFrag, solidFrag, solidVert, waterFrag, webFrag, webVert,
 } from "./shaders";
@@ -72,10 +72,9 @@ export class RiftScene {
     private introRunning = false;
     private frame = 0;
     private last = 0;
-    private ratio: number;
-    private floor: number;
+    private ratio = 1;
+    private governor: Governor;
     private size = { w: 1, h: 1 };
-    private slowFrames = 0;
     private readonly compact: boolean;
     private readonly still: boolean;
     private path = new THREE.CatmullRomCurve3([
@@ -92,8 +91,7 @@ export class RiftScene {
         this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance", failIfMajorPerformanceCaveat: true });
         this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
         const quality = pickQuality(compact);
-        this.ratio = quality.ratio;
-        this.floor = quality.floor;
+        this.governor = new Governor(quality);
 
         this.goal = { uPrimary: ink(palette.primary), uSecondary: ink(palette.secondary), uAccent: ink(palette.accent), uBg: ink(palette.bg) };
         this.uniforms.uPrimary.value.copy(this.goal.uPrimary);
@@ -379,6 +377,7 @@ export class RiftScene {
 
     resize(w: number, h: number) {
         this.size = { w, h };
+        this.ratio = this.governor.ratioFor(w, h);
         this.renderer.setPixelRatio(this.ratio);
         this.renderer.setSize(w, h, false);
         const rw = Math.max(2, Math.round(w * this.ratio));
@@ -408,13 +407,7 @@ export class RiftScene {
         const loop = (now: number) => {
             this.frame = requestAnimationFrame(loop);
             const dt = Math.min(0.05, (now - this.last) / 1000);
-            // Step the resolution down on machines that cannot keep up
-            this.slowFrames = now - this.last > 26 ? this.slowFrames + 1 : Math.max(0, this.slowFrames - 0.5);
-            if (this.slowFrames > 24 && this.ratio > this.floor) {
-                this.ratio = Math.max(this.floor, this.ratio - 0.25);
-                this.slowFrames = 0;
-                this.resize(this.size.w, this.size.h);
-            }
+            if (this.governor.sample(now - this.last)) this.resize(this.size.w, this.size.h);
             this.last = now;
             this.update(dt);
             this.render();
@@ -435,7 +428,7 @@ export class RiftScene {
         u.uPluck.value *= Math.exp(-dt * 1.9);
         if (this.introRunning) this.intro = Math.min(1, this.intro + dt / 2.8);
         this.easedPointer.lerp(this.pointer, 1 - Math.exp(-dt * 4));
-        this.smoothProgress += (this.progress - this.smoothProgress) * (1 - Math.exp(-dt * 9));
+        this.smoothProgress += (this.progress - this.smoothProgress) * (1 - Math.exp(-dt * 12));
     }
 
     private render() {

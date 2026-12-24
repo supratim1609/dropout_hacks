@@ -2,8 +2,10 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useSpring, useTransform } from "framer-motion";
+import { Pause, Play } from "lucide-react";
 import { useMultiverse } from "@/app/context/MultiverseContext";
 import type { SwingScene } from "@/app/lib/three/swingScene";
+import { SHOW_ALLIANCE } from "@/app/data/sponsors";
 import { HalftoneEdge } from "./ui/HalftoneEdge";
 import { Tilt } from "./ui/Tilt";
 
@@ -37,7 +39,7 @@ const timelinePhases = [
     },
     {
         id: 4,
-        date: "MARCH 28",
+        date: "TBD",
         title: "THE ENDGAME",
         description: "The main convergence. 48 hours of pure building, pizza, and prizes in Kolkata.",
         tone: "bg-accent text-ink",
@@ -94,12 +96,16 @@ const TimelineCards = () => {
                     ))}
                 </ol>
             </div>
-            <HalftoneEdge color="var(--color-primary)" className="relative -mb-px" />
+            <HalftoneEdge color={SHOW_ALLIANCE ? "var(--color-primary)" : "var(--color-secondary)"} className="relative -mb-px" />
         </div>
     );
 };
 
 const LEGS = timelinePhases.length + 1;
+/** Auto play: time to swing one leg, time to read a phase, and how long to wait before starting by itself */
+const SWING_MS = 3000;
+const READ_MS = 2300;
+const IDLE_MS = 1300;
 
 export const TimelineSection = () => {
     const { dimension } = useMultiverse();
@@ -110,6 +116,9 @@ export const TimelineSection = () => {
     const [failed, setFailed] = useState(false);
     /** 0 is the title, 1 to 4 are the phases, -1 is mid-swing */
     const [stop, setStop] = useState(0);
+    const [playing, setPlaying] = useState(false);
+    /** Set once the visitor has taken control: from then on only the button starts the ride */
+    const manual = useRef(false);
 
     useEffect(() => {
         paletteRef.current = dimension.colors;
@@ -137,12 +146,13 @@ export const TimelineSection = () => {
         const boot = async () => {
             const { SwingScene } = await import("@/app/lib/three/swingScene");
             const font = getComputedStyle(canvas).fontFamily;
-            await document.fonts.load(`900 100px ${font}`, "JANFEBMARCH 0123456789");
+            await document.fonts.load(`900 100px ${font}`, timelinePhases.map((phase) => phase.date).join(""));
             if (gone) return;
             const scene = new SwingScene(canvas, {
                 palette: paletteRef.current,
                 dates: timelinePhases.map((phase) => phase.date),
                 font,
+                exit: SHOW_ALLIANCE ? "uPrimary" : "uSecondary",
                 compact: window.matchMedia("(max-width: 767px), (pointer: coarse)").matches,
             });
             cleanup = () => scene.dispose();
@@ -190,11 +200,89 @@ export const TimelineSection = () => {
         };
     }, []);
 
-    const rideTo = (leg: number) => {
+    // Starts by itself when someone comes to rest on the title
+    useEffect(() => {
+        const section = track.current;
+        if (!section || playing || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        let timer: ReturnType<typeof setTimeout>;
+        const settle = () => {
+            clearTimeout(timer);
+            if (manual.current) return;
+            timer = setTimeout(() => {
+                const top = -section.getBoundingClientRect().top;
+                const room = section.offsetHeight - window.innerHeight;
+                if (sceneRef.current && !document.hidden && top > -4 && top < (room / LEGS) * 0.5) setPlaying(true);
+            }, IDLE_MS);
+        };
+        settle();
+        window.addEventListener("scroll", settle, { passive: true });
+        return () => {
+            clearTimeout(timer);
+            window.removeEventListener("scroll", settle);
+        };
+    }, [playing]);
+
+    // The ride moves the real scroll position, so letting go of it at any point just works
+    useEffect(() => {
+        const section = track.current;
+        if (!playing || !section) return;
+        const top = section.getBoundingClientRect().top + window.scrollY;
+        const room = section.offsetHeight - window.innerHeight;
+        let raw = Math.max(0, ((window.scrollY - top) / room) * LEGS);
+        let read = raw < 0.3 ? 250 : 0;
+        let last = performance.now();
+        let expected = window.scrollY;
+        let frame = 0;
+        const quit = () => {
+            manual.current = true;
+            setPlaying(false);
+        };
+        const tick = (now: number) => {
+            // Scrollbar, keyboard, anchor link: something else moved the page
+            if (Math.abs(window.scrollY - expected) > 6) return quit();
+            const dt = Math.min(50, now - last);
+            last = now;
+            if (read > 0) read -= dt;
+            else {
+                const before = raw;
+                raw = Math.min(LEGS, raw + dt / SWING_MS);
+                const phase = Math.floor(raw - 0.06);
+                if (phase > Math.floor(before - 0.06) && phase >= 1 && phase <= timelinePhases.length) read = READ_MS;
+                window.scrollTo({ top: top + (raw / LEGS) * room, behavior: "instant" });
+                expected = window.scrollY;
+            }
+            if (raw >= LEGS) {
+                // Glide on into the next section instead of stopping on the bare wipe
+                const next = section.closest("section")?.nextElementSibling ?? section.nextElementSibling;
+                if (next) window.scrollTo({ top: next.getBoundingClientRect().top + window.scrollY - 40, behavior: "smooth" });
+                return quit();
+            }
+            frame = requestAnimationFrame(tick);
+        };
+        frame = requestAnimationFrame(tick);
+        const touch = (e: Event) => { if (!(e.target as Element).closest?.("[data-ride-button]")) quit(); };
+        window.addEventListener("wheel", quit, { passive: true });
+        window.addEventListener("touchstart", touch, { passive: true });
+        return () => {
+            cancelAnimationFrame(frame);
+            window.removeEventListener("wheel", quit);
+            window.removeEventListener("touchstart", touch);
+        };
+    }, [playing]);
+
+    const toggle = () => {
+        manual.current = true;
+        const section = track.current;
+        // Pressing play at the very end starts over
+        if (!playing && section && section.getBoundingClientRect().bottom - window.innerHeight < window.innerHeight * 0.3) rideTo(0, "instant");
+        setPlaying(!playing);
+    };
+
+    const rideTo = (leg: number, behavior: ScrollBehavior = "smooth") => {
         const section = track.current;
         if (!section) return;
         const top = section.getBoundingClientRect().top + window.scrollY;
-        window.scrollTo({ top: top + ((leg + 0.06) / LEGS) * (section.offsetHeight - window.innerHeight), behavior: "smooth" });
+        window.scrollTo({ top: top + ((leg + 0.06) / LEGS) * (section.offsetHeight - window.innerHeight), behavior });
     };
 
     return (
@@ -224,17 +312,23 @@ export const TimelineSection = () => {
                             </ol>
 
                             {/* The strand: one knot per phase */}
-                            <nav aria-label="Roadmap phases" inert={stop === 0} style={{ opacity: stop === 0 ? 0 : "clamp(0, (0.875 - var(--ride, 0)) * 25, 1)" }} className={`absolute inset-x-0 bottom-8 mx-auto max-w-[1560px] px-5 transition-opacity duration-500 md:px-10`}>
-                                <div className="relative flex w-64 items-center justify-between md:w-96">
+                            <div style={{ opacity: "clamp(0, (0.875 - var(--ride, 0)) * 25, 1)" }} className="absolute inset-x-0 bottom-7 mx-auto flex max-w-[1560px] items-center gap-3 px-5 md:gap-6 md:px-10">
+                                <button type="button" data-ride-button onClick={toggle} aria-label={playing ? "Pause the roadmap" : "Auto play the roadmap"} className="cut-tag flex h-12 shrink-0 items-center gap-2.5 bg-accent px-4 font-display text-xl font-black uppercase leading-none text-ink transition-colors hover:bg-paper md:px-5">
+                                    {playing ? <Pause className="h-5 w-5" fill="currentColor" /> : <Play className="h-5 w-5" fill="currentColor" />}
+                                    <span className={stop === 0 ? "" : "hidden md:inline"}>{playing ? "Pause" : "Auto play"}</span>
+                                </button>
+                                <nav aria-label="Roadmap phases" inert={stop === 0} className={`transition-opacity duration-500 ${stop === 0 ? "opacity-0" : ""}`}>
+                                <div className="relative flex w-48 items-center justify-between md:w-96">
                                     <span className="absolute inset-x-4 h-[3px] bg-paper/35" />
                                     <span className="absolute inset-x-4 h-[3px] origin-left bg-paper" style={{ transform: `scaleX(clamp(0, (var(--ride, 0) * ${LEGS} - 1) / ${LEGS - 2}, 1))` }} />
                                     {timelinePhases.map((phase) => (
-                                        <button key={phase.id} type="button" aria-label={phase.title} aria-current={stop === phase.id ? "step" : undefined} onClick={() => rideTo(phase.id)} className="group relative flex h-11 w-8 items-center justify-center">
+                                        <button key={phase.id} type="button" aria-label={phase.title} aria-current={stop === phase.id ? "step" : undefined} onClick={() => { manual.current = true; setPlaying(false); rideTo(phase.id); }} className="group relative flex h-11 w-8 items-center justify-center">
                                             <span className={`block rotate-45 border-[3px] border-paper transition-all duration-300 group-hover:bg-paper ${stop === phase.id ? `h-6 w-6 ${phase.tone}` : "h-4 w-4 bg-ink"}`} />
                                         </button>
                                     ))}
                                 </div>
-                            </nav>
+                                </nav>
+                            </div>
                         </div>
                     </div>
                 </>

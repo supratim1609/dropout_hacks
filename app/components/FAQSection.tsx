@@ -105,7 +105,7 @@ export const FAQSection = () => {
     }, []);
 
     return (
-        <section id="faq" className="relative overflow-hidden bg-secondary text-ink">
+        <section id="faq" className="relative z-10 overflow-hidden bg-secondary text-ink">
             <div className="dots dots-fade-tr absolute inset-0 opacity-20" />
 
             {/* On wide screens the cards swing past in front of the headline */}

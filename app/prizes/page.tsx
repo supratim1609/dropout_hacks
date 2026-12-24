@@ -7,10 +7,10 @@ import { PageHeader } from "../components/ui/PageHeader";
 import { Tilt } from "../components/ui/Tilt";
 
 const trackBounties = [
-    { track: "Web3 Dimension", sponsor: "Polygon", amount: "₹15,000", icon: <ShieldCheck /> },
-    { track: "Cloud Realm", sponsor: "AWS/Azure", amount: "₹12,000", icon: <Target /> },
-    { track: "AI Universe", sponsor: "Anthropic/OpenAI", amount: "₹20,000", icon: <Zap /> },
-    { track: "Open Innovation", sponsor: "Devfolio", amount: "Swag Kits", icon: <Coins /> },
+    { track: "Web3 Dimension", amount: "₹15,000", icon: <ShieldCheck /> },
+    { track: "Cloud Realm", amount: "₹12,000", icon: <Target /> },
+    { track: "AI Universe", amount: "₹20,000", icon: <Zap /> },
+    { track: "Open Innovation", amount: "Swag Kits", icon: <Coins /> },
 ];
 
 const TONES = ["bg-paper", "bg-secondary", "bg-accent", "bg-paper"];
@@ -206,10 +206,7 @@ export default function PrizesPage() {
                             <li key={bounty.track} className={`flex min-h-72 flex-col p-6 ${TONES[i]}`}>
                                 <span className="[&_svg]:h-12 [&_svg]:w-12">{bounty.icon}</span>
                                 <h4 className="display mt-auto pt-8 text-5xl">{bounty.track}</h4>
-                                <p className="mb-4 mt-2 text-sm font-semibold">
-                                    Sponsored by <span aria-hidden="true" className="select-none blur-[4px]">{bounty.sponsor}</span>
-                                </p>
-                                <span><Classified className="min-w-44 text-5xl">{bounty.amount}</Classified></span>
+                                <span className="mt-4"><Classified className="min-w-44 text-5xl">{bounty.amount}</Classified></span>
                             </li>
                         ))}
                     </ul>

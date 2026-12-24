@@ -37,6 +37,8 @@ export const HeroCanvas = ({ track }: { track: React.RefObject<HTMLElement | nul
                 cleanup = () => scene.dispose();
                 await scene.warm();
                 if (gone) return;
+                document.documentElement.dataset.scene = "ready";
+                window.dispatchEvent(new Event("dropout:scene"));
                 sceneRef.current = scene;
                 scene.setPalette(paletteRef.current);
 
@@ -82,7 +84,10 @@ export const HeroCanvas = ({ track }: { track: React.RefObject<HTMLElement | nul
                     sceneRef.current = null;
                 };
             })
-            .catch(() => !gone && setState("failed"));
+            .catch(() => {
+                window.dispatchEvent(new Event("dropout:scene"));
+                if (!gone) setState("failed");
+            });
 
         return () => {
             gone = true;

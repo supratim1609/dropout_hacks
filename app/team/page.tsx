@@ -47,8 +47,9 @@ export default async function TeamPage() {
                 tone="primary"
                 lead={<p className="cut-tag mb-5 inline-block bg-accent py-2 pl-4 pr-6 font-display text-2xl font-black leading-none text-ink">MEET THE SQUAD</p>}
                 title="The Architects"
+                next="var(--color-ink)"
             />
-            <div className="mx-auto max-w-[1560px] px-5 pb-20 pt-10 md:px-10 md:pt-16">
+            <div className="px-1.5 pb-10 pt-6 md:pb-16 md:pt-10">
                 <TeamGrid members={teamMembers} />
             </div>
             <HalftoneEdge color="var(--color-primary)" className="-mb-px" />

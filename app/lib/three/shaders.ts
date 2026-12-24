@@ -256,11 +256,11 @@ void main(){
   float ink = smoothstep(.05, .14, e / c) * smoothstep(260., 120., c);
   col *= 1. - ink * .82;
   vec3 glow = vec3(0.);
-  for (int i = 0; i < 8; i++) {
-    float a = float(i) * .785 + .4; vec2 o = vec2(cos(a), sin(a) * uRes.x / uRes.y);
+  for (int i = 0; i < 5; i++) {
+    float a = float(i) * 1.2566 + .4; vec2 o = vec2(cos(a), sin(a) * uRes.x / uRes.y);
     glow += max(textureLod(tColor, vUv + o * .012, 3.).rgb - .62, 0.) + max(textureLod(tColor, vUv + o * .034, 5.).rgb - .5, 0.);
   }
-  col += glow * .062;
+  col += glow * .099;
   float lum = dot(col, vec3(.3, .59, .11));
   vec2 g = mat2(.7071, -.7071, .7071, .7071) * (vUv * uRes) / uDot;
   float dot_ = length(fract(g) - .5);
