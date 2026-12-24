@@ -1,7 +1,7 @@
 import React from "react";
 import { HalftoneEdge } from "../components/ui/HalftoneEdge";
 import { Footer } from "../components/Footer";
-import { TeamGrid } from "../components/TeamGrid";
+import { TeamWeb } from "../components/TeamWeb";
 import { getTeamData } from "../lib/googleSheets";
 import { PageHeader } from "../components/ui/PageHeader";
 import { Metadata } from "next";
@@ -47,12 +47,10 @@ export default async function TeamPage() {
                 tone="primary"
                 lead={<p className="cut-tag mb-5 inline-block bg-accent py-2 pl-4 pr-6 font-display text-2xl font-black leading-none text-ink">MEET THE SQUAD</p>}
                 title="The Architects"
-                next="var(--color-ink)"
+                next="var(--color-accent)"
             />
-            <div className="px-1.5 pb-10 pt-6 md:pb-16 md:pt-10">
-                <TeamGrid members={teamMembers} />
-            </div>
-            <HalftoneEdge color="var(--color-primary)" className="-mb-px" />
+            <TeamWeb members={teamMembers} />
+            <HalftoneEdge color="var(--color-primary)" className="-mb-px bg-accent" />
             <Footer />
         </main>
     );

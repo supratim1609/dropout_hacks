@@ -44,6 +44,9 @@ const TALL = layout(MOBILE, 2);
 /** Where each panel flies in from: x%, y%, turn */
 const FROM = [[-60, -40, -14], [70, -50, 16], [-90, 10, -20], [0, 90, 9], [90, 0, 18], [-70, 70, 15], [10, 110, -12], [80, 80, -18]];
 
+/** Panels still waiting for a sponsor */
+const EMPTY = ["bg-accent", "bg-secondary", "bg-paper", "bg-ink text-accent", "bg-secondary"];
+
 export const SponsorsSection = () => {
     return (
         <section className="relative overflow-hidden bg-paper text-ink">
@@ -58,26 +61,29 @@ export const SponsorsSection = () => {
 
                     <div className="page-frame relative bg-primary p-1.5 md:p-2.5">
                         <ul className="relative aspect-[10/17] md:aspect-[16/9]">
-                            {SPONSORS.map((sponsor, i) => {
-                                const [m, d] = [TALL[i], WIDE[i]];
+                            {WIDE.map((d, i) => {
+                                const m = TALL[i];
+                                const sponsor = SPONSORS[i];
                                 return (
                                     <li
-                                        key={sponsor.name}
-                                        className={`page-panel group ${sponsor.innerBgClass ?? "bg-white"}`}
+                                        key={i}
+                                        aria-hidden={!sponsor}
+                                        className={`page-panel group ${sponsor ? sponsor.innerBgClass ?? "bg-white" : EMPTY[i % EMPTY.length]}`}
                                         style={{
                                             "--mx": `${m.x}%`, "--my": `${m.y}%`, "--mw": `${m.w}%`, "--mh": `${m.h}%`, "--mc": m.clip,
                                             "--dx": `${d.x}%`, "--dy": `${d.y}%`, "--dw": `${d.w}%`, "--dh": `${d.h}%`, "--dc": d.clip,
                                             "--fx": `${FROM[i][0]}%`, "--fy": `${FROM[i][1]}%`, "--fr": `${FROM[i][2]}deg`, "--late": `${i * 70}ms`,
                                         } as React.CSSProperties}
                                     >
+                                        {!sponsor && <span className="display absolute inset-0 flex items-center justify-center text-[clamp(5rem,15vw,15rem)] transition-[scale,rotate] duration-500 ease-drop group-hover:rotate-6 group-hover:scale-125">?</span>}
                                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                                        <img
+                                        {sponsor && <img
                                             src={sponsor.logo}
                                             alt={`${sponsor.name} Logo`}
                                             loading="lazy"
                                             decoding="async"
                                             className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 transition-[scale] duration-500 ease-drop group-hover:scale-110 ${sponsor.fill ? `h-full w-full ${sponsor.fill === "cover" ? "object-cover" : "object-contain"}` : i === 0 ? "w-[56%] max-w-[470px]" : "w-[60%]"}`}
-                                        />
+                                        />}
                                         <span aria-hidden="true" className="dots dots-fade-bl absolute inset-0 text-accent opacity-0 transition-opacity duration-300 group-hover:opacity-90" />
                                     </li>
                                 );

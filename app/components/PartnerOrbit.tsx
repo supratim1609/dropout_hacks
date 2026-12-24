@@ -9,6 +9,9 @@ export interface Partner {
     bg: string;
 }
 
+const BLANKS = 12;
+const BLANK_TONES = [["var(--color-accent)", "var(--color-ink)"], ["var(--color-secondary)", "var(--color-ink)"], ["var(--color-paper)", "var(--color-ink)"], ["var(--color-ink)", "var(--color-accent)"]];
+
 /** Partner panels circle the headline in 3D. Only the ring moves, so it costs one transform per frame. */
 export const PartnerOrbit = ({ partners, children }: { partners: Partner[]; children: React.ReactNode }) => {
     const stage = useRef<HTMLDivElement>(null);
@@ -62,23 +65,26 @@ export const PartnerOrbit = ({ partners, children }: { partners: Partner[]; chil
         };
     }, []);
 
+    const panels: (Partner | null)[] = partners.length ? partners : Array(BLANKS).fill(null);
+
     return (
         <div ref={stage} className="orbit relative flex select-none items-center justify-center overflow-hidden">
             <div className="relative [transform-style:preserve-3d]" style={{ transform: "translateZ(calc(var(--r) * -0.5))" }}>
                 <div className="relative [transform:translate(-50%,-92%)] left-1/2 w-max">{children}</div>
                 <ul ref={ring} className="absolute left-1/2 top-0 h-0 w-0 [transform-style:preserve-3d] will-change-transform" style={{ transform: "rotateX(var(--lean))" }}>
-                    {partners.map((partner, i) => (
-                        <li key={partner.name} className="absolute [transform-style:preserve-3d]" style={{ transform: `rotateY(${(i * 360) / partners.length}deg) translateZ(var(--r))` }}>
+                    {panels.map((partner, i) => (
+                        <li key={partner?.name ?? i} aria-hidden={!partner} className="absolute [transform-style:preserve-3d]" style={{ transform: `rotateY(${(i * 360) / panels.length}deg) translateZ(var(--r))` }}>
                             {[false, true].map((inner) => (
                                 <div
                                     key={String(inner)}
                                     aria-hidden={inner}
                                     className={`orbit-panel ${["cut-a", "cut-b", "cut-c"][i % 3]} absolute flex items-center justify-center [backface-visibility:hidden]`}
-                                    style={{ background: partner.bg, transform: `translate(-50%, -50%)${inner ? " rotateY(180deg)" : ""}` }}
+                                    style={{ background: partner?.bg ?? BLANK_TONES[i % 4][0], color: BLANK_TONES[i % 4][1], transform: `translate(-50%, -50%)${inner ? " rotateY(180deg)" : ""}` }}
                                 >
                                     {/* Pre-sized WebP: nothing for the image optimiser to do */}
                                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                                    <img src={partner.logo} alt={inner ? "" : partner.name} loading="lazy" decoding="async" draggable={false} className="h-[82%] w-[82%] object-contain" />
+                                    {partner && <img src={partner.logo} alt={inner ? "" : partner.name} loading="lazy" decoding="async" draggable={false} className="h-[82%] w-[82%] object-contain" />}
+                                    {!partner && <span className="display text-[calc(var(--r)*0.2)]">?</span>}
                                     {inner && <span className="absolute inset-0 bg-ink/75" />}
                                 </div>
                             ))}

@@ -3,6 +3,7 @@ import { Bangers, Hanken_Grotesk, Sofia_Sans_Extra_Condensed } from "next/font/g
 import "./globals.css";
 import clsx from "clsx";
 import { loaderScript } from "./lib/loader";
+import { ignoreExtensionErrors } from "./lib/extensionErrors";
 import { LayoutWrapper } from "./components/LayoutWrapper";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -125,6 +126,7 @@ export default function RootLayout({
         className="min-h-screen bg-ink text-paper antialiased"
         suppressHydrationWarning
       >
+        {process.env.NODE_ENV === "development" && <script dangerouslySetInnerHTML={{ __html: ignoreExtensionErrors }} />}
         <script dangerouslySetInnerHTML={{ __html: loaderScript }} />
         <script
           type="application/ld+json"

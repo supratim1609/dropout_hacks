@@ -251,39 +251,35 @@ html:not([data-seen]) .loader-lock { height: 100svh; overflow: hidden; }
   .loader[data-out] { display: none; }
 }
 
-/* ---------- Team: the masks ---------- */
+/* ---------- Team: caught in the web ---------- */
 
-/* Off by default; on while [data-masked], and on hover where there is a real pointer */
-.hero-art { --on: 0; perspective: 700px; }
-.hero-art[data-masked] { --on: 1; }
-@media (hover: hover) {
-  .hero-art:hover { --on: 1; }
+.web-stage { position: relative; height: 100svh; min-height: 620px; overflow: hidden; background: var(--color-accent); user-select: none; }
+.web-stage[data-grab], .web-stage[data-grab] * { cursor: grabbing; }
+/* Moved by TeamWeb every frame. The origin is the middle of the card */
+.caught { position: absolute; left: -210px; top: -262px; width: 420px; height: 525px; transform: translate3d(-9999px, 0, 0); will-change: transform; touch-action: pan-y; }
+.caught-card { position: absolute; inset: 0; display: block; padding: 20px; border: 14px solid var(--color-ink); clip-path: polygon(3% 2%, 98% 0, 100% 97%, 0 100%); text-align: center; }
+.caught-photo { position: absolute; inset: 20px; display: block; overflow: hidden; background: var(--color-ink); }
+.caught-name { position: absolute; inset: auto 0 0; padding: 0.35em 0.2em 0.4em; background: var(--color-ink); color: var(--color-paper); font-size: var(--label, 40px); line-height: 0.9; opacity: calc(1 - var(--k, 0) * 3); }
+.caught-thread { position: absolute; left: calc(50% - 5px); bottom: 98%; width: 10px; height: 1400px; background: var(--color-ink); opacity: var(--k, 0); }
+.web-front { position: absolute; inset: 0; z-index: 20; overflow: hidden; clip-path: circle(0 at var(--ox, 50%) var(--oy, 50%)); transition: clip-path 0.55s cubic-bezier(0.5, 0, 0.2, 1); }
+.web-stage[data-open] .web-front { clip-path: circle(150vmax at var(--ox, 50%) var(--oy, 50%)); }
+.web-rays { position: absolute; left: 27%; top: 52%; width: 260vmax; height: 260vmax; margin: -130vmax; background: repeating-conic-gradient(var(--color-ink) 0 5deg, transparent 5deg 15deg); opacity: 0.1; animation: whirl 90s linear infinite; }
+.web-info { position: absolute; left: 1.25rem; right: 1.25rem; bottom: 5.5rem; }
+.web-name { margin-top: 0.12em; font-size: min(calc((100vw - 2.5rem) / var(--fit)), 13svh); line-height: 0.84; }
+@media (min-width: 1024px) {
+  .web-info { left: 50%; right: 6rem; bottom: auto; top: 52%; transform: translateY(-50%); }
+  .web-name { font-size: min(calc((50vw - 7rem) / var(--fit)), 27svh); }
 }
-.hero-photo { transform-origin: var(--hx, 50%) var(--hy, 50%); transform: scale(calc(1 + var(--on) * 0.05)); transition: transform 0.5s var(--ease-drop); }
-.hero-tint { background: var(--tint); mix-blend-mode: multiply; opacity: calc(var(--on) * 0.9); transition: opacity 0.25s; }
-/* Speed lines that leave the head clear */
-.hero-rays {
-  background: repeating-conic-gradient(from 3deg at var(--hx, 50%) var(--hy, 50%), var(--color-ink) 0 2.2deg, transparent 2.6deg 9deg, var(--color-ink) 9.4deg 10.4deg, transparent 10.8deg 17deg);
-  mask-image: radial-gradient(circle at var(--hx, 50%) var(--hy, 50%), transparent 42%, #000 78%);
-  opacity: var(--on);
-  transform: scale(calc(1.5 - var(--on) * 0.5));
-  transition: opacity 0.2s, transform 0.45s var(--ease-drop);
-}
-.mask-turn { transform: rotateY(calc(var(--look-x, 0) * 16deg)) rotateX(calc(var(--look-y, 0) * -11deg)); transition: transform 0.18s ease-out; }
-/* Two halves fly in from the sides, overshoot and lock */
-.mask-half {
-  opacity: var(--on);
-  transform: translate(calc((1 - var(--on)) * var(--side) * 170px), calc((1 - var(--on)) * -46px)) rotate(calc((1 - var(--on)) * var(--side) * 38deg));
-  transition: transform 0.4s cubic-bezier(0.3, 1.35, 0.5, 1), opacity 0.14s;
-}
-.mask-left { --side: -1; }
-.mask-right { --side: 1; }
-/* The eyes light up once it has shut */
-.mask-eye { opacity: var(--on); transition: opacity 0.05s; }
-@media (hover: hover) {
-  .hero-art:hover .mask-eye { animation: mask-power 0.5s 0.22s steps(1) both; }
-}
-@keyframes mask-power { 0% { opacity: 0; } 20% { opacity: 1; } 35% { opacity: 0.15; } 55% { opacity: 1; } 70% { opacity: 0.4; } 85%, 100% { opacity: 1; } }
+@media (max-width: 1023px) { .web-rays { left: 50%; top: 34%; } }
+.web-in { animation: web-in 0.45s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+@keyframes web-in { from { opacity: 0; transform: translate3d(70px, 0, 0) skewX(-12deg); } to { opacity: 1; transform: none; } }
+
+@keyframes whirl { to { transform: rotate(360deg); } }
+
+/* ---------- Prizes: a stub torn from a roll, notched where it folds ---------- */
+
+.ticket { --fold: 6rem; mask: radial-gradient(circle at var(--fold) 0, transparent 13px, #000 14px) top / 100% 51% no-repeat, radial-gradient(circle at var(--fold) 100%, transparent 13px, #000 14px) bottom / 100% 51% no-repeat; }
+@media (min-width: 768px) { .ticket { --fold: 8rem; } }
 
 /* ---------- FAQ: the answer is spoken ---------- */
 

@@ -2,24 +2,8 @@ import React from "react";
 import { HalftoneEdge } from "./ui/HalftoneEdge";
 import { PartnerOrbit, type Partner } from "./PartnerOrbit";
 
-const partners: Partner[] = [
-    { name: "GDG On Campus TMSL", logo: "/partners/web/gdg-tmsl.webp", bg: "#ffffff" },
-    { name: "NooBuild", logo: "/partners/web/noobuild.webp", bg: "#010101" },
-    { name: "React Kolkata", logo: "/partners/web/react-kolkata.webp", bg: "#011736" },
-    { name: "Samarth", logo: "/partners/web/samarth.webp", bg: "#ffffff" },
-    { name: "Bit-2-Byte", logo: "/partners/web/bit-2-byte.webp", bg: "#030312" },
-    { name: "DevDotCom", logo: "/partners/web/devdotcom.webp", bg: "#ffc500" },
-    { name: "GDG On Campus AOT", logo: "/partners/web/gdg-aot.webp", bg: "#eaeaea" },
-    { name: "Last Minute Engineering", logo: "/partners/web/last-minute-engineering.webp", bg: "#ffffff" },
-    { name: "Shadow Script", logo: "/partners/web/shadow-script.webp", bg: "#05060f" },
-    { name: "Magistics", logo: "/partners/web/magistics.webp", bg: "#ffffff" },
-    { name: "TAL", logo: "/partners/web/tal.webp", bg: "#000000" },
-    { name: "RCCIIT ACM", logo: "/partners/web/acm-rccit.webp", bg: "#ffffff" },
-    { name: "Partner Pratik", logo: "/partners/web/partner-pratik.webp", bg: "#ffffff" },
-    { name: "Samarth Metal", logo: "/partners/web/samarth-metal.webp", bg: "#040107" },
-    { name: "Partner Prattyan", logo: "/partners/web/partner-prattyan.webp", bg: "#ffffff" },
-    { name: "Partner Deb", logo: "/partners/web/partner-deb.webp", bg: "#fefdf9" },
-];
+/** None confirmed yet. Until there are some, blank panels circle the headline. */
+const partners: Partner[] = [];
 
 export const CommunityPartnersSection = () => {
     return (

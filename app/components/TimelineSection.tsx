@@ -5,7 +5,6 @@ import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { Pause, Play } from "lucide-react";
 import { useMultiverse } from "@/app/context/MultiverseContext";
 import type { SwingScene } from "@/app/lib/three/swingScene";
-import { SHOW_ALLIANCE } from "@/app/data/sponsors";
 import { HalftoneEdge } from "./ui/HalftoneEdge";
 import { Tilt } from "./ui/Tilt";
 
@@ -96,7 +95,7 @@ const TimelineCards = () => {
                     ))}
                 </ol>
             </div>
-            <HalftoneEdge color={SHOW_ALLIANCE ? "var(--color-primary)" : "var(--color-secondary)"} className="relative -mb-px" />
+            <HalftoneEdge color="var(--color-primary)" className="relative -mb-px" />
         </div>
     );
 };
@@ -152,7 +151,7 @@ export const TimelineSection = () => {
                 palette: paletteRef.current,
                 dates: timelinePhases.map((phase) => phase.date),
                 font,
-                exit: SHOW_ALLIANCE ? "uPrimary" : "uSecondary",
+                exit: "uPrimary",
                 compact: window.matchMedia("(max-width: 767px), (pointer: coarse)").matches,
             });
             cleanup = () => scene.dispose();
