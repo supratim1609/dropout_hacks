@@ -206,50 +206,21 @@ html[data-cursor] .cursor { opacity: 1; }
   .page-panel { left: var(--dx); top: var(--dy); width: var(--dw); height: var(--dh); clip-path: var(--dc); }
 }
 
-/* ---------- Loader: once per visitor, compositor-only so it stays smooth while the page boots ---------- */
+/* ---------- Loader: once per visitor. The film itself is public/loader.js ---------- */
 
-.loader {
-  position: fixed;
-  inset: 0;
-  z-index: 99999;
-  overflow: hidden;
-  background: var(--color-ink);
-  color: var(--color-paper);
-  animation: loader-bail 0s 8s forwards;
-}
-html[data-seen] .loader:not([data-out]) { display: none; }
+.loader { position: fixed; inset: 0; z-index: 99999; overflow: hidden; background: var(--color-ink); animation: loader-bail 0s 12s forwards; }
+html[data-seen] .loader:not([data-phase="out"]) { display: none; }
 html:not([data-seen]) .loader-lock { height: 100svh; overflow: hidden; }
-.loader[data-out] { background: transparent; pointer-events: none; }
+.loader[data-phase="out"] { background: transparent; pointer-events: none; }
 @keyframes loader-bail { to { visibility: hidden; } }
+.loader-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.loader-text { position: absolute; left: 50%; bottom: 7svh; white-space: nowrap; transform: translateX(-50%); }
+.loader:not([data-phase="on"]) .loader-text { visibility: hidden; }
 
-.loader-wipe { position: absolute; inset: -20% -30%; transform: translate3d(var(--from), 0, 0) skewX(var(--lean)); animation: loader-wipe 0.5s cubic-bezier(0.7, 0, 0.15, 1) forwards; }
-@keyframes loader-wipe { to { transform: translate3d(0, 0, 0) skewX(var(--lean)); } }
-.loader[data-out] .loader-wipe { visibility: hidden; }
-
-.loader-wedge { position: absolute; inset: 0; transform: translate3d(calc(var(--ux) * 110vmax), calc(var(--uy) * 110vmax), 0) rotate(var(--spin)); animation: loader-shut 0.55s 1.2s cubic-bezier(0.6, 0, 0.1, 1) forwards; }
-@keyframes loader-shut { to { transform: none; } }
-.loader[data-out] .loader-wedge { animation: loader-burst 0.8s cubic-bezier(0.55, 0, 0.7, 0.4) forwards; }
-@keyframes loader-burst {
-  from { transform: none; }
-  to { transform: translate3d(calc(var(--ux) * 105vmax), calc(var(--uy) * 105vmax), 0) rotate(var(--spin)) scale(1.35); }
-}
-
-.loader-logo { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%) scale(0); animation: loader-logo 0.6s 0.2s cubic-bezier(0.2, 1.7, 0.4, 1) forwards, loader-knock 0.35s 1.62s ease-out; }
-@keyframes loader-logo { from { transform: translate(-50%, -50%) scale(3) rotate(-14deg); opacity: 0; } to { transform: translate(-50%, -50%); opacity: 1; } }
-@keyframes loader-knock { 30% { transform: translate(-50%, -50%) scale(1.16) rotate(3deg); } }
-.loader-text { position: absolute; inset-inline: 0; top: 64%; text-align: center; opacity: 0; animation: loader-in 0.3s 1.65s forwards; }
-@keyframes loader-in { to { opacity: 1; } }
-.loader[data-out] .loader-logo { animation: loader-through 0.55s cubic-bezier(0.6, 0, 0.8, 0.5) forwards; }
-@keyframes loader-through { from { transform: translate(-50%, -50%); opacity: 1; } 60% { opacity: 1; } to { transform: translate(-50%, -50%) scale(7); opacity: 0; } }
-.loader[data-out] .loader-text { animation: none; }
-
-@media (prefers-reduced-motion: reduce) {
-  .loader-wipe { display: none; }
-  .loader-wedge { transform: none; }
-  .loader-logo { transform: translate(-50%, -50%); }
-  .loader-text { opacity: 1; }
-  .loader[data-out] { display: none; }
-}
+/* Without the film: just the logo, then the site */
+.loader-logo { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); }
+html[data-loader="gl"] .loader-logo { display: none; }
+html:not([data-loader="gl"]) .loader[data-phase="out"] { visibility: hidden; }
 
 /* ---------- Team: caught in the web ---------- */
 

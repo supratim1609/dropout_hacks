@@ -29,7 +29,7 @@ const timelinePhases = [
     },
     {
         id: 3,
-        date: "MARCH 15",
+        date: "TBD",
         title: "FINAL RECON",
         description: "Round 1 results out. RSVP for offline finals. Final briefing before the dimensional leap.",
         tone: "bg-paper text-ink",

@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     default: "HACK INTO THE MULTIVERSE | Dropout Hacks - Kolkata's Premier Hackathon 2026",
     template: "%s | Dropout Hacks"
   },
-  description: "Join Dropout Hacks - Kolkata's ultimate Spider-Verse themed hackathon on March 28-29, 2026. Code, build, innovate and save the multiverse. Free registration, amazing prizes, and networking opportunities for developers, designers, and tech enthusiasts.",
+  description: "Join Dropout Hacks - Kolkata's ultimate Spider-Verse themed hackathon. Date: TBD. Code, build, innovate and save the multiverse. Free registration, amazing prizes, and networking opportunities for developers, designers, and tech enthusiasts.",
   keywords: [
     "Dropout Hacks",
     "dropouthacks",
@@ -50,7 +50,6 @@ export const metadata: Metadata = {
     "AI hackathon",
     "blockchain hackathon",
     "free hackathon",
-    "march 2026 hackathon",
     "bengal hackathon",
     "multiverse hackathon",
     "tech fest kolkata",
@@ -71,7 +70,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "HACK INTO THE MULTIVERSE | Dropout Hacks - Kolkata's Premier Hackathon 2026",
-    description: "Join Dropout Hacks - Kolkata's ultimate Spider-Verse themed hackathon on March 28-29, 2026. Code, build, innovate and save the multiverse. Free registration, amazing prizes!",
+    description: "Join Dropout Hacks - Kolkata's ultimate Spider-Verse themed hackathon. Date: TBD. Code, build, innovate and save the multiverse. Free registration, amazing prizes!",
     url: "https://dropouthacks.tech",
     siteName: "Dropout Hacks",
     images: [
@@ -95,7 +94,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "HACK INTO THE MULTIVERSE | Dropout Hacks",
-    description: "Join Kolkata's ultimate Spider-Verse themed hackathon on March 28-29, 2026. Code, build, and save the multiverse!",
+    description: "Join Kolkata's ultimate Spider-Verse themed hackathon. Date: TBD. Code, build, and save the multiverse!",
     images: ["/twitter-image.png"],
     creator: "@dropouthacks",
   },
@@ -136,10 +135,8 @@ export default function RootLayout({
                 "@context": "https://schema.org",
                 "@type": "Event",
                 "name": "Dropout Hacks: Hack into the Multiverse",
-                "startDate": "2026-03-28",
-                "endDate": "2026-03-29",
                 "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
-                "eventStatus": "https://schema.org/EventScheduled",
+                "eventStatus": "https://schema.org/EventPostponed",
                 "location": {
                   "@type": "Place",
                   "name": "Kolkata",

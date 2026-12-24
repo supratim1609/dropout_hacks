@@ -1,28 +1,18 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { LOADER_SEEN } from "../lib/loader";
+import { LOADER_SEEN, loaderStart } from "../lib/loader";
 import { Logo } from "./ui/Logo";
-import { WebArt } from "./ui/WebArt";
 
-const MIN_MS = 1900;
-const MAX_MS = 3600;
-const EXIT_MS = 850;
-const WEDGES = 8;
+/** Shortest and longest chase before the glass is hit */
+const MIN_MS = 2700;
+const MAX_MS = 4600;
+const PLAIN_MS = 900;
+const EXIT_MS = 450;
 
-/** Eight slices of a web that meet in the middle of the screen */
-const wedge = (i: number) => {
-    const at = (turn: number) => {
-        const a = (turn / WEDGES) * Math.PI * 2;
-        return `${(50 + Math.cos(a) * 100).toFixed(2)}% ${(50 + Math.sin(a) * 100).toFixed(2)}%`;
-    };
-    // The small overlap hides hairlines between slices
-    return `polygon(50% 50%, ${at(i - 0.01)}, ${at(i + 0.5)}, ${at(i + 1.01)})`;
-};
-
-/** Plays once per visitor: three universes wipe past, a web snaps shut over them, then it bursts open onto the site. */
+/** Plays once per visitor: a chase through the web that ends by breaking the screen open onto the site. */
 export const LoadingScreen = ({ children }: { children: React.ReactNode }) => {
-    const [phase, setPhase] = useState<"on" | "out" | "gone">("on");
+    const [phase, setPhase] = useState<"on" | "hit" | "out" | "gone">("on");
     const done = useRef(false);
 
     const finish = useCallback(() => {
@@ -30,54 +20,67 @@ export const LoadingScreen = ({ children }: { children: React.ReactNode }) => {
         done.current = true;
         const page = document.documentElement;
         const returning = page.dataset.seen !== undefined;
+        const film = page.dataset.loader === "gl" ? window.__loader : undefined;
         try { localStorage.setItem(LOADER_SEEN, "1"); } catch { /* private mode: it plays again next time */ }
-        page.dataset.seen = "";
-        page.dataset.ready = "true";
-        window.dispatchEvent(new Event("dropout:ready"));
-        setPhase(returning ? "gone" : "out");
-        if (!returning) setTimeout(() => setPhase("gone"), EXIT_MS);
+
+        let opened = false;
+        const open = () => {
+            if (opened) return;
+            opened = true;
+            page.dataset.seen = "";
+            page.dataset.ready = "true";
+            window.dispatchEvent(new Event("dropout:ready"));
+            setPhase(returning ? "gone" : "out");
+        };
+        const end = () => {
+            open();
+            setPhase("gone");
+            film?.worker.terminate();
+            delete window.__loader;
+        };
+        if (returning) return end();
+        if (!film) { open(); setTimeout(end, EXIT_MS); return; }
+
+        setPhase("hit");
+        film.worker.addEventListener("message", ({ data }) => { if (data === "open") open(); else end(); });
+        film.worker.postMessage({ hit: true });
+        // A hidden tab or a lost graphics context must never keep anyone out
+        setTimeout(open, 2200);
+        setTimeout(end, 3800);
     }, []);
 
     useEffect(() => {
         const page = document.documentElement;
         const returning = page.dataset.seen !== undefined;
-        const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const film = page.dataset.loader === "gl";
+        const began = window.__loader?.at ?? performance.now();
+        const left = (ms: number) => Math.max(0, ms - (performance.now() - began));
         // The 3D opening warms up behind the loader, so it starts without a hitch
-        const hasScene = !!document.querySelector("[data-hero-copy]") && !calm;
-        const started = performance.now();
-        const timers = [setTimeout(finish, returning ? 0 : calm ? 700 : hasScene ? MAX_MS : MIN_MS)];
-        const warm = () => { timers.push(setTimeout(finish, Math.max(0, MIN_MS - (performance.now() - started)))); };
+        const hasScene = film && !!document.querySelector("[data-hero-copy]");
+        const timers = [setTimeout(finish, returning || page.dataset.skip !== undefined ? 0 : !film ? PLAIN_MS : left(hasScene ? MAX_MS : MIN_MS))];
+        const warm = () => { timers.push(setTimeout(finish, left(MIN_MS))); };
         if (!returning && hasScene) {
             if (page.dataset.scene) warm();
             else window.addEventListener("dropout:scene", warm, { once: true });
         }
+        window.addEventListener("keydown", finish);
+        window.addEventListener("dropout:nofilm", finish);
         return () => {
             timers.forEach(clearTimeout);
             window.removeEventListener("dropout:scene", warm);
+            window.removeEventListener("keydown", finish);
+            window.removeEventListener("dropout:nofilm", finish);
         };
     }, [finish]);
 
     return (
         <>
             {phase !== "gone" && (
-                <div className="loader" data-out={phase === "out" || undefined} onClick={finish}>
-                    <div className="loader-wipe bg-accent text-ink" style={{ "--from": "-130%", "--lean": "-14deg", animationDelay: "0.1s" } as React.CSSProperties}><span className="dots absolute inset-0 opacity-20" /></div>
-                    <div className="loader-wipe bg-secondary text-ink" style={{ "--from": "130%", "--lean": "-14deg", animationDelay: "0.45s" } as React.CSSProperties}><span className="dots absolute inset-0 opacity-20" /></div>
-                    <div className="loader-wipe bg-primary text-ink" style={{ "--from": "-130%", "--lean": "14deg", animationDelay: "0.8s" } as React.CSSProperties}><span className="dots absolute inset-0 opacity-25" /></div>
-                    {Array.from({ length: WEDGES }, (_, i) => {
-                        const a = ((i + 0.5) / WEDGES) * Math.PI * 2;
-                        return (
-                            <div key={i} className="loader-wedge" style={{ "--ux": Math.cos(a).toFixed(3), "--uy": Math.sin(a).toFixed(3), "--spin": `${i % 2 ? 24 : -24}deg` } as React.CSSProperties}>
-                                <div className="absolute inset-0 bg-ink text-paper" style={{ clipPath: wedge(i) }}>
-                                    <WebArt className="absolute left-1/2 top-1/2 h-[150vmax] w-[150vmax] -translate-x-1/2 -translate-y-1/2 opacity-60" strokeWidth={1.6} spokes={16} rings={12} />
-                                </div>
-                            </div>
-                        );
-                    })}
-                    <div className="loader-logo">
-                        <Logo width={340} priority />
-                    </div>
-                    <p className="loader-text font-display text-2xl font-black md:text-3xl">INITIALIZING MULTIVERSE...</p>
+                <div className="loader" data-phase={phase} onClick={finish}>
+                    <canvas id="loader-canvas" className="loader-canvas" aria-hidden="true" />
+                    <script dangerouslySetInnerHTML={{ __html: loaderStart }} />
+                    <div className="loader-logo"><Logo width={300} priority /></div>
+                    <p className="loader-text cut-tag bg-ink py-3 pl-5 pr-7 font-display text-2xl font-black leading-none text-paper md:text-3xl">INITIALIZING MULTIVERSE...</p>
                 </div>
             )}
             <div className="loader-lock">{children}</div>
