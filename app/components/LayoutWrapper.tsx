@@ -1,18 +1,28 @@
 "use client";
 
 import React from "react";
+import { MotionConfig } from "framer-motion";
+import { MultiverseProvider } from "@/app/context/MultiverseContext";
 import { SpideyCursor } from "./SpideyCursor";
 import { WebShooter } from "./WebShooter";
 import { Navbar } from "./Navbar";
 import { LoadingScreen } from "./LoadingScreen";
+import { MultiverseTuner } from "./MultiverseTuner";
+import { RealityGlitchOverlay } from "./RealityGlitchOverlay";
 
 export const LayoutWrapper = ({ children }: { children: React.ReactNode }) => {
     return (
-        <LoadingScreen>
-            <SpideyCursor />
-            <WebShooter />
-            <Navbar />
-            {children}
-        </LoadingScreen>
+        <MotionConfig reducedMotion="user">
+        <MultiverseProvider>
+            <LoadingScreen>
+                <RealityGlitchOverlay />
+                <SpideyCursor />
+                <WebShooter />
+                <Navbar />
+                <MultiverseTuner />
+                {children}
+            </LoadingScreen>
+        </MultiverseProvider>
+        </MotionConfig>
     );
 };

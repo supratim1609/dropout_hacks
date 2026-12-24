@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { WebArt } from "./ui/WebArt";
 
 interface WebShot {
     id: number;
@@ -14,24 +15,11 @@ interface WebShot {
 
 export const WebShooter = () => {
     const [shots, setShots] = useState<WebShot[]>([]);
-    const [windowSize, setWindowSize] = useState({ width: 0, height: 0 });
-
-    useEffect(() => {
-        setWindowSize({ width: window.innerWidth, height: window.innerHeight });
-
-        const handleResize = () => {
-            setWindowSize({ width: window.innerWidth, height: window.innerHeight });
-        };
-
-        window.addEventListener("resize", handleResize);
-        return () => window.removeEventListener("resize", handleResize);
-    }, []);
-
     useEffect(() => {
         const handleClick = (e: MouseEvent) => {
             // Don't shoot if clicking on interactive elements (buttons, links) to avoid annoying users
             const target = e.target as HTMLElement;
-            if (target.tagName === 'BUTTON' || target.tagName === 'A' || target.closest('button') || target.closest('a')) {
+            if (target.tagName === 'BUTTON' || target.tagName === 'A' || target.closest('button') || target.closest('a, [role="button"], [role="dialog"], canvas')) {
                 return;
             }
 
@@ -75,18 +63,28 @@ export const WebShooter = () => {
                             />
                         </svg>
 
+                        {/* The web it leaves behind */}
+                        <motion.div
+                            initial={{ scale: 0, opacity: 1, rotate: shot.id % 60 }}
+                            animate={{ scale: 1, opacity: [1, 1, 0] }}
+                            transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+                            className="absolute h-44 w-44 text-white drop-shadow-[0_0_1px_black]"
+                            style={{ left: shot.x - 88, top: shot.y - 88 }}
+                        >
+                            <WebArt spokes={11} rings={6} strokeWidth={10} className="h-full w-full" />
+                        </motion.div>
+
                         {/* The Impact Effect */}
                         <motion.div
-                            initial={{ opacity: 1, scale: 0, rotate: Math.random() * 30 - 15 }}
+                            initial={{ opacity: 1, scale: 0, rotate: (shot.id % 30) - 15 }}
                             animate={{ opacity: 0, scale: 1.5, y: -20 }}
                             exit={{ opacity: 0 }}
                             transition={{ duration: 0.5 }}
-                            className="absolute font-black text-2xl font-[family-name:var(--font-comic)] text-[var(--color-comic-red)]"
+                            className="absolute font-sfx text-4xl text-accent"
                             style={{
                                 left: shot.x,
                                 top: shot.y,
-                                textShadow: "2px 2px 0px white",
-                                WebkitTextStroke: "1px black"
+                                textShadow: "3px 3px 0 var(--color-ink)"
                             }}
                         >
                             {shot.text}

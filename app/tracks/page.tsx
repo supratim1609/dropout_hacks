@@ -1,18 +1,15 @@
-"use client";
-
 import React from "react";
-import { motion } from "framer-motion";
 import { Brain, Cloud, Code, Globe, Shield, Zap } from "lucide-react";
+import { PageHeader } from "../components/ui/PageHeader";
+import { Tilt } from "../components/ui/Tilt";
 
 const tracks = [
     {
         id: 1,
         title: "AI Universe",
-        icon: <Brain className="w-8 h-8 md:w-10 md:h-10" />,
+        icon: <Brain />,
         description: "Generative AI, LLMs, and Neural Networks. Build the Jarvis of the multiverse.",
-        color: "#FF0033",
-        borderColor: "border-[var(--color-comic-red)]",
-        shadow: "var(--color-comic-red)",
+        tone: "bg-primary text-[var(--on-primary)]",
         problemStatements: [
             "Build an AI agent that can verify deepfakes in real-time.",
             "Develop a personalized learning assistant that adapts to a student's pace.",
@@ -22,11 +19,9 @@ const tracks = [
     {
         id: 2,
         title: "Web3 Dimension",
-        icon: <Shield className="w-8 h-8 md:w-10 md:h-10" />,
+        icon: <Shield />,
         description: "Decentralized apps, Smart Contracts, and Crypto. Secure the timeline.",
-        color: "#D000FF",
-        borderColor: "border-[var(--color-comic-purple)]",
-        shadow: "var(--color-comic-purple)",
+        tone: "bg-paper text-ink",
         problemStatements: [
             "Create a decentralized identity verification system.",
             "Build a transparent, blockchain-based supply chain tracker.",
@@ -36,11 +31,9 @@ const tracks = [
     {
         id: 3,
         title: "Cloud Realm",
-        icon: <Cloud className="w-8 h-8 md:w-10 md:h-10" />,
+        icon: <Cloud />,
         description: "Scalable infrastructure, Serverless, and DevOps. Power the grid.",
-        color: "#00D2FF",
-        borderColor: "border-[var(--color-comic-blue)]",
-        shadow: "var(--color-comic-blue)",
+        tone: "bg-secondary text-ink",
         problemStatements: [
             "Build an auto-scaling serverless architecture for a high-traffic e-commerce site.",
             "Create a multi-cloud resource cost optimizer dashboard.",
@@ -50,11 +43,9 @@ const tracks = [
     {
         id: 4,
         title: "FinTechverse",
-        icon: <Globe className="w-8 h-8 md:w-10 md:h-10" />,
+        icon: <Globe />,
         description: "Next-gen payments, Banking, and Finance. Money makes the multiverse go round.",
-        color: "#FFE600",
-        borderColor: "border-black",
-        shadow: "black",
+        tone: "bg-accent text-ink",
         problemStatements: [
             "Develop a micro-investing app for students.",
             "Create a cross-border payment gateway with minimal fees.",
@@ -64,11 +55,9 @@ const tracks = [
     {
         id: 5,
         title: "Open Innovation",
-        icon: <Zap className="w-8 h-8 md:w-10 md:h-10" />,
+        icon: <Zap />,
         description: "Anything goes. If it's cool, it belongs here. Surprise us.",
-        color: "#FF0033",
-        borderColor: "border-[var(--color-comic-red)]",
-        shadow: "var(--color-comic-red)",
+        tone: "bg-primary text-[var(--on-primary)]",
         problemStatements: [
             "Solve a local community problem using technology.",
             "Build a unique game with an innovative mechanic.",
@@ -78,11 +67,9 @@ const tracks = [
     {
         id: 6,
         title: "Cyber Security",
-        icon: <Code className="w-8 h-8 md:w-10 md:h-10" />,
+        icon: <Code />,
         description: "CTFs, Ethical Hacking, and Defense. Protect the sacred timeline.",
-        color: "#D000FF",
-        borderColor: "border-[var(--color-comic-purple)]",
-        shadow: "var(--color-comic-purple)",
+        tone: "bg-paper text-ink",
         problemStatements: [
             "Develop an automated phishing detection tool.",
             "Build a secure file-sharing system with end-to-end encryption.",
@@ -91,121 +78,50 @@ const tracks = [
     },
 ];
 
+const CUTS = ["cut-a", "cut-b", "cut-c"];
+
 export default function TracksPage() {
     return (
-        <main className="min-h-screen pt-24 pb-20 px-4 relative bg-[var(--color-comic-yellow)] overflow-hidden text-black">
-            {/* Background Dots Pattern */}
-            <div className="absolute inset-0 opacity-20 pointer-events-none" style={{
-                backgroundImage: "radial-gradient(#000 1px, transparent 1px)",
-                backgroundSize: "20px 20px"
-            }} />
-
-            <div className="container mx-auto max-w-6xl relative z-10">
-                {/* Header */}
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="text-center mb-16"
-                >
-                    <h1 className="text-5xl md:text-7xl lg:text-8xl font-black font-[family-name:var(--font-comic)] uppercase mb-4 break-words text-black" style={{ textShadow: "4px 4px 0px var(--color-comic-red)" }}>
-                        Choose Your Universe
-                    </h1>
-                    <p className="text-lg md:text-xl text-black/60 max-w-2xl mx-auto font-[family-name:var(--font-body)] px-4 font-bold">
-                        Pick a track, review the primary directives (problem statements), and start building to save the multiverse!
-                    </p>
-                </motion.div>
-
-                {/* Tracks Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
-                    {tracks.map((track, index) => (
-                        <motion.div
-                            key={track.id}
-                            initial={{ opacity: 0, y: 50 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: index * 0.1 }}
-                            className="group"
-                        >
-                            <div
-                                className="bg-white border-4 border-black p-6 md:p-8 relative hover:translate-x-1 hover:translate-y-1 transition-all h-full flex flex-col"
-                                style={{ boxShadow: `8px 8px 0 ${track.shadow}` }}
-                            >
-                                {/* Halftone overlay */}
-                                <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: "radial-gradient(#000 1.5px, transparent 1.5px)", backgroundSize: "8px 8px" }} />
-
-                                {/* Colored top accent */}
-                                <div className="absolute top-0 left-0 right-0 h-2" style={{ backgroundColor: track.color }} />
-
-                                {/* Track Number Badge */}
-                                <div
-                                    className="absolute -top-5 -right-5 w-12 h-12 flex items-center justify-center font-black text-white text-lg border-4 border-black rotate-[6deg]"
-                                    style={{ backgroundColor: track.color }}
-                                >
-                                    #{track.id}
-                                </div>
-
-                                {/* Track Header */}
-                                <div className="flex items-center gap-4 w-full mb-4 mt-2">
-                                    <div
-                                        className="p-3 md:p-4 border-3 border-black text-white shrink-0 group-hover:scale-110 transition-transform"
-                                        style={{ backgroundColor: track.color }}
-                                    >
-                                        {track.icon}
+        <main className="min-h-screen bg-ink text-paper">
+            <PageHeader title="Choose Your Universe">
+                Pick a track, review the primary directives (problem statements), and start building to save the multiverse!
+            </PageHeader>
+            <div className="mx-auto max-w-7xl px-5 pb-28 pt-10 md:px-10 md:pt-16">
+                <ul className="grid gap-5 md:grid-cols-2">
+                    {tracks.map((track, i) => (
+                        <li key={track.id}>
+                            <Tilt className="h-full" max={5}>
+                                <article className={`${track.tone} ${CUTS[i % 3]} relative flex h-full flex-col overflow-hidden px-7 pb-10 pt-8 md:px-10`}>
+                                    <div className="dots dots-fade-tr absolute inset-0 opacity-20" />
+                                    <div className="relative flex items-start justify-between">
+                                        <span className="[&_svg]:h-14 [&_svg]:w-14">{track.icon}</span>
+                                        <span className="font-display text-4xl font-black leading-none">#{track.id}</span>
                                     </div>
-                                    <h2 className="font-black font-[family-name:var(--font-comic)] text-2xl md:text-3xl uppercase tracking-tight text-black" style={{ textShadow: `2px 2px 0px ${track.color}40` }}>
-                                        {track.title}
-                                    </h2>
-                                </div>
-
-                                <p className="text-black/70 font-[family-name:var(--font-body)] text-sm md:text-base font-bold border-b-3 border-dashed border-black/15 pb-4 w-full">
-                                    {track.description}
-                                </p>
-
-                                {/* Problem Statements Box */}
-                                <div className="w-full mt-4 bg-gray-50 border-3 border-black p-4 md:p-5 pt-8 md:pt-9 relative group/ps overflow-hidden flex-1">
-                                    <div
-                                        className="absolute top-1 left-4 text-white font-black uppercase text-xs px-2 py-0.5 border-2 border-black transform -rotate-2 z-20"
-                                        style={{ backgroundColor: track.color }}
-                                    >
-                                        Problem Statements
-                                    </div>
-                                    {/* Blurred content */}
-                                    <ul className="space-y-3 mt-2 blur-[6px] select-none pointer-events-none">
-                                        {track.problemStatements.map((statement, idx) => (
-                                            <li key={idx} className="flex items-start gap-2 text-sm md:text-base font-bold font-[family-name:var(--font-body)] text-black/70">
-                                                <span className="shrink-0 mt-0.5" style={{ color: track.color }}>►</span>
-                                                <span>{statement}</span>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                    {/* Classified overlay */}
-                                    <div className="absolute inset-0 flex items-center justify-center z-10">
-                                        <div
-                                            className="text-white font-black font-[family-name:var(--font-comic)] text-xl md:text-2xl uppercase px-6 py-2 border-4 border-black shadow-[4px_4px_0_black] rotate-[-3deg] tracking-widest"
-                                            style={{ backgroundColor: track.color }}
-                                        >
-                                            🔒 CLASSIFIED
+                                    <h2 className="display relative mt-8 text-6xl md:text-7xl">{track.title}</h2>
+                                    <p className="relative mt-4 text-lg font-medium leading-snug">{track.description}</p>
+                                    <div className="relative mt-8 flex-1 bg-ink p-5 text-paper">
+                                        <h3 className="font-display text-2xl font-black uppercase leading-none">Problem Statements</h3>
+                                        <div className="relative mt-4">
+                                            <ul aria-hidden="true" className="pointer-events-none select-none space-y-3 blur-[6px]">
+                                                {track.problemStatements.map((statement) => (
+                                                    <li key={statement} className="flex gap-2 font-medium">
+                                                        <span>►</span>
+                                                        <span>{statement}</span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                            <span className="absolute inset-0 flex items-center justify-center">
+                                                <span className="cut-tag -rotate-3 bg-accent px-6 py-3 font-display text-3xl font-black leading-none text-ink">🔒 CLASSIFIED</span>
+                                            </span>
                                         </div>
                                     </div>
-                                </div>
-
-                                {/* Bottom corner accent */}
-                                <div className="absolute bottom-0 right-0 w-10 h-10 border-t-4 border-l-4 border-black opacity-10" />
-                            </div>
-                        </motion.div>
+                                </article>
+                            </Tilt>
+                        </li>
                     ))}
-                </div>
-
-                {/* Back button */}
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.8 }}
-                    className="mt-16 text-center"
-                >
-                    <a href="/" className="inline-block bg-black text-[var(--color-comic-yellow)] text-2xl font-black font-[family-name:var(--font-comic)] uppercase px-10 py-5 border-4 border-black shadow-[8px_8px_0_var(--color-comic-red)] hover:translate-x-1 hover:translate-y-1 hover:shadow-[4px_4px_0_var(--color-comic-red)] transition-all">
-                        ← RETURN TO BASE
-                    </a>
-                </motion.div>
+                </ul>
+                {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                <a href="/" className="btn mt-14">← RETURN TO BASE</a>
             </div>
         </main>
     );

@@ -41,6 +41,7 @@ export const DanglingSpidey = ({
                         width={width}
                         height={height}
                         className="drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)] object-contain"
+                        style={{ width, height: "auto" }}
                         priority
                     />
                 </div>

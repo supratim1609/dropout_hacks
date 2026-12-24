@@ -1,27 +1,15 @@
-"use client";
-
 import React from "react";
-import { motion } from "framer-motion";
 import { TeamMemberCard } from "./TeamMemberCard";
+import { TeamMember } from "../lib/googleSheets";
 
-interface TeamGridProps {
-    members: any[];
-}
-
-export const TeamGrid = ({ members }: TeamGridProps) => {
+export const TeamGrid = ({ members }: { members: TeamMember[] }) => {
     return (
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2 md:gap-5 max-w-7xl mx-auto">
+        <ul className="grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-4">
             {members.map((member, idx) => (
-                <motion.div
-                    key={member.name + idx}
-                    initial={{ opacity: 0, y: 50 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: idx * 0.1 }}
-                >
-                    <TeamMemberCard {...member} gender={member.gender} />
-                </motion.div>
+                <li key={member.name + idx}>
+                    <TeamMemberCard {...member} index={idx} />
+                </li>
             ))}
-        </div>
+        </ul>
     );
 };

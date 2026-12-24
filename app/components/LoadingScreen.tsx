@@ -2,96 +2,64 @@
 
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import Image from "next/image";
+import { Logo } from "./ui/Logo";
+
+const announceReady = () => {
+    document.documentElement.dataset.ready = "true";
+    window.dispatchEvent(new Event("dropout:ready"));
+};
 
 export const LoadingScreen = ({ children }: { children: React.ReactNode }) => {
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
-        // Check if user has already seen the loader in this session
-        const hasSeenLoader = sessionStorage.getItem("hasSeenLoader");
-
-        if (hasSeenLoader) {
-            setIsLoading(false);
-            return;
-        }
-
-        // Determine loading duration
+        const seen = sessionStorage.getItem("hasSeenLoader");
         const timer = setTimeout(() => {
             setIsLoading(false);
             sessionStorage.setItem("hasSeenLoader", "true");
-        }, 3000); // 3 seconds duration for the logo reveal
-
+            announceReady();
+        }, seen ? 0 : 2200);
         return () => clearTimeout(timer);
     }, []);
 
     return (
         <>
-            <AnimatePresence mode="wait">
+            <AnimatePresence>
                 {isLoading && (
                     <motion.div
-                        className="fixed inset-0 z-[99999] bg-[#050510] flex flex-col items-center justify-center overflow-hidden"
-                        initial={{ opacity: 1 }}
-                        exit={{
-                            opacity: 0,
-                            // slide up effect on exit
-                            y: -20,
-                            transition: { duration: 0.8, ease: "easeInOut" }
-                        }}
+                        className="fixed inset-0 z-[99999] overflow-hidden bg-ink"
+                        exit={{ y: "-100%", transition: { duration: 0.7, ease: [0.76, 0, 0.24, 1] } }}
                     >
-                        {/* Background subtle effect */}
-                        <div className="absolute inset-0 bg-gradient-radial from-[#1a1a2e] via-[#050510] to-[#000000] opacity-80" />
-
-                        <div className="relative z-10 flex flex-col items-center">
-                            {/* Logo Container */}
-                            <motion.div
-                                initial={{ scale: 0.8, opacity: 0, filter: "blur(10px)" }}
-                                animate={{ scale: 1, opacity: 1, filter: "blur(0px)" }}
-                                transition={{ duration: 1.2, ease: "easeOut" }}
-                                className="relative w-64 h-auto md:w-96"
-                            >
-                                <Image
-                                    src="/logo.png"
-                                    alt="Dropout Hacks"
-                                    width={500}
-                                    height={200}
-                                    className="object-contain drop-shadow-[0_0_20px_rgba(255,255,255,0.3)]"
-                                    priority
-                                />
-                            </motion.div>
-
-                            {/* Loading Bar / Glitch Effect */}
-                            <motion.div
-                                className="mt-8 h-1 w-48 bg-gray-800 rounded-full overflow-hidden relative"
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                transition={{ delay: 0.5 }}
-                            >
-                                <motion.div
-                                    className="absolute inset-0 bg-gradient-to-r from-[var(--color-comic-blue)] via-[var(--color-comic-red)] to-[var(--color-comic-yellow)]"
-                                    initial={{ x: "-100%" }}
-                                    animate={{ x: "0%" }}
-                                    transition={{ duration: 2, ease: "easeInOut" }}
-                                />
-                            </motion.div>
-
-                            <motion.p
-                                className="mt-4 text-gray-400 font-[family-name:var(--font-comic)] tracking-widest text-sm"
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: [0, 1, 0.5, 1] }}
-                                transition={{ delay: 0.8, duration: 1.5, repeat: Infinity }}
-                            >
-                                INITIALIZING MULTIVERSE...
-                            </motion.p>
-                        </div>
+                        <div className="dots dots-fade-bl absolute inset-0 text-primary opacity-50" />
+                        {/* The logo drops in on a strand */}
+                        <motion.div
+                            className="absolute left-1/2 top-0 flex h-[56%] flex-col items-center"
+                            initial={{ x: "-50%", y: "-100%" }}
+                            animate={{ x: "-50%", y: 0 }}
+                            transition={{ type: "spring", stiffness: 70, damping: 11 }}
+                        >
+                            <span className="w-[3px] flex-1 bg-paper" />
+                            <Logo width={300} priority />
+                        </motion.div>
+                        <motion.p
+                            className="absolute inset-x-0 top-[64%] text-center font-display text-2xl font-black text-paper"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ delay: 0.6 }}
+                        >
+                            INITIALIZING MULTIVERSE...
+                        </motion.p>
+                        <motion.span
+                            className="absolute bottom-0 left-0 h-2 w-full origin-left bg-accent"
+                            initial={{ scaleX: 0 }}
+                            animate={{ scaleX: 1 }}
+                            transition={{ duration: 2, ease: "easeInOut" }}
+                        />
                     </motion.div>
                 )}
             </AnimatePresence>
 
-            {/* Main content */}
-            <div className={isLoading ? "h-screen overflow-hidden" : ""}>
-                {children}
-            </div>
+            <div className={isLoading ? "h-screen overflow-hidden" : ""}>{children}</div>
         </>
     );
 };
