@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { pickQuality } from "./quality";
 import {
     planeVert, postFrag, postVert, riftFrag, shardFrag, shardVert, skyFrag, solidFrag, solidVert, waterFrag, webFrag, webVert,
 } from "./shaders";
@@ -72,6 +73,7 @@ export class RiftScene {
     private frame = 0;
     private last = 0;
     private ratio: number;
+    private floor: number;
     private size = { w: 1, h: 1 };
     private slowFrames = 0;
     private readonly compact: boolean;
@@ -87,9 +89,11 @@ export class RiftScene {
     constructor(canvas: HTMLCanvasElement, { palette, compact, still }: RiftOptions) {
         this.compact = compact;
         this.still = still;
-        this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
+        this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance", failIfMajorPerformanceCaveat: true });
         this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-        this.ratio = Math.min(window.devicePixelRatio || 1, compact ? 1.25 : 1.5);
+        const quality = pickQuality(compact);
+        this.ratio = quality.ratio;
+        this.floor = quality.floor;
 
         this.goal = { uPrimary: ink(palette.primary), uSecondary: ink(palette.secondary), uAccent: ink(palette.accent), uBg: ink(palette.bg) };
         this.uniforms.uPrimary.value.copy(this.goal.uPrimary);
@@ -99,7 +103,7 @@ export class RiftScene {
 
         this.target = new THREE.WebGLRenderTarget(4, 4, {
             type: THREE.HalfFloatType,
-            samples: compact ? 2 : 4,
+            samples: quality.samples,
             generateMipmaps: true,
             minFilter: THREE.LinearMipmapLinearFilter,
             depthTexture: new THREE.DepthTexture(4, 4),
@@ -118,7 +122,7 @@ export class RiftScene {
                 uFar: { value: this.camera.far },
                 uSplit: { value: 0.006 },
                 uWipe: { value: 0 },
-                uWipeColor: this.uniforms.uAccent,
+                uWipeColor: this.uniforms.uBg,
                 uFocus: { value: new THREE.Vector2(0.5, 0.5) },
             },
         });
@@ -387,6 +391,14 @@ export class RiftScene {
         if (this.still) this.render();
     }
 
+    /** Compile every shader off the main thread before the first frame needs them */
+    async warm() {
+        this.renderer.setRenderTarget(this.target);
+        const main = this.renderer.compileAsync(this.scene, this.camera);
+        this.renderer.setRenderTarget(null);
+        await Promise.all([main, this.renderer.compileAsync(this.postScene, this.postCamera)]);
+    }
+
     start() {
         if (this.frame || this.still) {
             if (this.still) this.render();
@@ -398,8 +410,8 @@ export class RiftScene {
             const dt = Math.min(0.05, (now - this.last) / 1000);
             // Step the resolution down on machines that cannot keep up
             this.slowFrames = now - this.last > 26 ? this.slowFrames + 1 : Math.max(0, this.slowFrames - 0.5);
-            if (this.slowFrames > 40 && this.ratio > 0.8) {
-                this.ratio = Math.max(0.75, this.ratio - 0.25);
+            if (this.slowFrames > 24 && this.ratio > this.floor) {
+                this.ratio = Math.max(this.floor, this.ratio - 0.25);
                 this.slowFrames = 0;
                 this.resize(this.size.w, this.size.h);
             }
@@ -461,7 +473,7 @@ export class RiftScene {
         const focus = RIFT.clone().project(this.camera);
         this.post.uniforms.uFocus.value.set(focus.x * 0.5 + 0.5, focus.y * 0.5 + 0.5);
         this.post.uniforms.uSplit.value = 0.006 + u.uPulse.value * 0.05 + (1 - fall) * 0.03 + p * 0.012;
-        this.post.uniforms.uWipe.value = smooth(0.8, 1, p);
+        this.post.uniforms.uWipe.value = smooth(0.62, 0.83, p);
 
         this.renderer.setRenderTarget(this.target);
         this.renderer.render(this.scene, this.camera);

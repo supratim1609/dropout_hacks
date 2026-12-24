@@ -2,15 +2,17 @@ export interface Sponsor {
     name: string;
     logo: string;
     innerBgClass?: string;
+    /** The artwork has its own backdrop and fills the panel edge to edge */
+    fill?: "cover" | "contain";
 }
 
 export const SPONSORS: Sponsor[] = [
-    { name: "Devfolio", logo: "/sponsors/Devfolio_Logo-Colored.png" },
-    { name: "Algorand", logo: "/sponsors/Algorand.jpg" },
-    { name: "CodeCrafters", logo: "/sponsors/CodeCrafters.png", innerBgClass: "bg-black" },
-    { name: "Duality", logo: "/sponsors/Duality.jpg", innerBgClass: "bg-[#050608]" },
-    { name: "Shardeum", logo: "/sponsors/Shardeum.jpg", innerBgClass: "bg-black" },
-    { name: "Mastra", logo: "/sponsors/Mastra.jpg", innerBgClass: "bg-[#0b0b0b]" },
-    { name: "n8n", logo: "/sponsors/n8n.jpg", innerBgClass: "bg-[#3a0610]" },
-    { name: "v0 by Vercel", logo: "/sponsors/v0.jpg", innerBgClass: "bg-black" }
+    { name: "Devfolio", logo: "/sponsors/web/devfolio.webp" },
+    { name: "Algorand", logo: "/sponsors/web/algorand.webp" },
+    { name: "CodeCrafters", logo: "/sponsors/web/codecrafters.webp", innerBgClass: "bg-[#10131f]" },
+    { name: "Duality", logo: "/sponsors/web/duality.webp", innerBgClass: "bg-[#050608]", fill: "cover" },
+    { name: "Shardeum", logo: "/sponsors/web/shardeum.webp", innerBgClass: "bg-black", fill: "cover" },
+    { name: "Mastra", logo: "/sponsors/web/mastra.webp", innerBgClass: "bg-[#0b0b0b]", fill: "contain" },
+    { name: "n8n", logo: "/sponsors/web/n8n.webp", innerBgClass: "bg-[#3a0610]", fill: "cover" },
+    { name: "v0 by Vercel", logo: "/sponsors/web/v0.webp", innerBgClass: "bg-black", fill: "cover" }
 ];

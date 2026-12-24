@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
 import Image from "next/image";
 
 interface DanglingSpideyProps {
@@ -18,18 +17,7 @@ export const DanglingSpidey = ({
     return (
         <div className={className}>
             {/* Swinging Container - Pivots from the very top */}
-            <motion.div
-                initial={{ rotate: 5 }}
-                animate={{ rotate: -5 }}
-                transition={{
-                    duration: 4,
-                    repeat: Infinity,
-                    repeatType: "reverse",
-                    ease: "easeInOut"
-                }}
-                style={{ originX: 0.5, originY: 0 }}
-                className="flex flex-col items-center"
-            >
+            <div className="dangle flex flex-col items-center">
                 {/* The Web Line (Connecting ceiling to Spidey) */}
                 <div className="w-0.5 h-[150px] bg-white opacity-60 shadow-[0_0_8px_rgba(255,255,255,0.8)]" />
 
@@ -42,10 +30,9 @@ export const DanglingSpidey = ({
                         height={height}
                         className="drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)] object-contain"
                         style={{ width, height: "auto" }}
-                        priority
                     />
                 </div>
-            </motion.div>
+            </div>
         </div>
     );
 };

@@ -145,7 +145,11 @@ export const TimelineSection = () => {
                 font,
                 compact: window.matchMedia("(max-width: 767px), (pointer: coarse)").matches,
             });
+            cleanup = () => scene.dispose();
+            await scene.warm();
+            if (gone) return;
             sceneRef.current = scene;
+            scene.setPalette(paletteRef.current);
             const measure = () => scene.resize(canvas.clientWidth, canvas.clientHeight);
             const point = (e: PointerEvent) => scene.setPointer((e.clientX / window.innerWidth) * 2 - 1, 1 - (e.clientY / window.innerHeight) * 2);
             measure();
@@ -198,7 +202,7 @@ export const TimelineSection = () => {
             {failed ? <TimelineCards /> : (
                 <>
                     <div className="hidden motion-reduce:block"><TimelineCards /></div>
-                    <div ref={track} className="relative h-[620svh] motion-reduce:hidden">
+                    <div ref={track} className="relative -mb-[38svh] h-[620svh] motion-reduce:hidden">
                         <div className="sticky top-0 h-svh overflow-hidden">
                             <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full font-display" />
                             <div aria-hidden="true" className={`absolute inset-0 bg-[radial-gradient(ellipse_90%_60%_at_0%_100%,var(--color-ink)_25%,transparent)] transition-opacity duration-500 ${stop < 0 ? "opacity-0" : "opacity-90"}`} />
@@ -220,7 +224,7 @@ export const TimelineSection = () => {
                             </ol>
 
                             {/* The strand: one knot per phase */}
-                            <nav aria-label="Roadmap phases" inert={stop === 0} style={{ opacity: stop === 0 ? 0 : "clamp(0, (0.93 - var(--ride, 0)) * 25, 1)" }} className={`absolute inset-x-0 bottom-8 mx-auto max-w-[1560px] px-5 transition-opacity duration-500 md:px-10`}>
+                            <nav aria-label="Roadmap phases" inert={stop === 0} style={{ opacity: stop === 0 ? 0 : "clamp(0, (0.875 - var(--ride, 0)) * 25, 1)" }} className={`absolute inset-x-0 bottom-8 mx-auto max-w-[1560px] px-5 transition-opacity duration-500 md:px-10`}>
                                 <div className="relative flex w-64 items-center justify-between md:w-96">
                                     <span className="absolute inset-x-4 h-[3px] bg-paper/35" />
                                     <span className="absolute inset-x-4 h-[3px] origin-left bg-paper" style={{ transform: `scaleX(clamp(0, (var(--ride, 0) * ${LEGS} - 1) / ${LEGS - 2}, 1))` }} />

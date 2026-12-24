@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { pickQuality } from "./quality";
 import { planeVert, postFrag, postVert, riftFrag, skyFrag, webFrag, webVert } from "./shaders";
 import { cityFrag, cityVert, letterFrag, letterVert, roadFrag, strandFrag, strandVert, STREET } from "./swingShaders";
 import type { RiftPalette } from "./riftScene";
@@ -82,6 +83,7 @@ export class SwingScene {
     private frame = 0;
     private last = 0;
     private ratio: number;
+    private floor: number;
     private size = { w: 1, h: 1 };
     private portrait: boolean | null = null;
     private slowFrames = 0;
@@ -90,15 +92,17 @@ export class SwingScene {
     constructor(canvas: HTMLCanvasElement, options: SwingOptions) {
         this.options = options;
         const { palette, compact } = options;
-        this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
+        this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance", failIfMajorPerformanceCaveat: true });
         this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-        this.ratio = Math.min(window.devicePixelRatio || 1, compact ? 1.25 : 1.5);
+        const quality = pickQuality(compact);
+        this.ratio = quality.ratio;
+        this.floor = quality.floor;
         this.goal = { uPrimary: ink(palette.primary), uSecondary: ink(palette.secondary), uAccent: ink(palette.accent), uBg: ink(palette.bg) };
         this.settlePalette(1);
 
         this.target = new THREE.WebGLRenderTarget(4, 4, {
             type: THREE.HalfFloatType,
-            samples: compact ? 2 : 4,
+            samples: quality.samples,
             generateMipmaps: true,
             minFilter: THREE.LinearMipmapLinearFilter,
             depthTexture: new THREE.DepthTexture(4, 4),
@@ -415,14 +419,22 @@ export class SwingScene {
         }
     }
 
+    /** Compile every shader off the main thread before the first frame needs them */
+    async warm() {
+        this.renderer.setRenderTarget(this.target);
+        const main = this.renderer.compileAsync(this.scene, this.camera);
+        this.renderer.setRenderTarget(null);
+        await Promise.all([main, this.renderer.compileAsync(this.postScene, this.postCamera)]);
+    }
+
     start() {
         if (this.frame) return;
         this.last = performance.now();
         const loop = (now: number) => {
             this.frame = requestAnimationFrame(loop);
             this.slowFrames = now - this.last > 26 ? this.slowFrames + 1 : Math.max(0, this.slowFrames - 0.5);
-            if (this.slowFrames > 40 && this.ratio > 0.8) {
-                this.ratio = Math.max(0.75, this.ratio - 0.25);
+            if (this.slowFrames > 24 && this.ratio > this.floor) {
+                this.ratio = Math.max(this.floor, this.ratio - 0.25);
                 this.slowFrames = 0;
                 this.resize(this.size.w, this.size.h);
             }
@@ -456,7 +468,8 @@ export class SwingScene {
         const leg = Math.min(SwingScene.LEGS - 1, Math.floor(raw));
         const f = raw - leg;
         // Each leg lingers at its stop, then commits to the swing
-        const t = f * 0.06 + smooth(0.16, 0.94, f) * 0.94;
+        // The last one is over early: the next section slides in over the wipe
+        const t = leg === SwingScene.LEGS - 1 ? smooth(0.08, 0.66, f) : f * 0.06 + smooth(0.16, 0.94, f) * 0.94;
         const stand = this.portrait ? 92 : 80;
         const side = leg % 2 ? -1 : 1;
 
@@ -522,7 +535,7 @@ export class SwingScene {
         const focus = RIFT.clone().project(this.camera);
         this.post.uniforms.uFocus.value.set(focus.x * 0.5 + 0.5, focus.y * 0.5 + 0.5);
         this.post.uniforms.uSplit.value = 0.005 + rush * 0.02 + u.uPulse.value * 0.05;
-        this.post.uniforms.uWipe.value = leg === SwingScene.LEGS - 1 ? smooth(0.6, 0.9, f) : 0;
+        this.post.uniforms.uWipe.value = leg === SwingScene.LEGS - 1 ? smooth(0.36, 0.6, f) : 0;
 
         this.renderer.setRenderTarget(this.target);
         this.renderer.render(this.scene, this.camera);

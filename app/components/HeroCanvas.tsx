@@ -27,14 +27,18 @@ export const HeroCanvas = ({ track }: { track: React.RefObject<HTMLElement | nul
 
         // three.js loads after the headline is on screen
         import("@/app/lib/three/riftScene")
-            .then(({ RiftScene }) => {
+            .then(async ({ RiftScene }) => {
                 if (gone) return;
                 const scene = new RiftScene(canvas, {
                     palette: paletteRef.current,
                     compact: window.matchMedia("(max-width: 767px), (pointer: coarse)").matches,
                     still: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
                 });
+                cleanup = () => scene.dispose();
+                await scene.warm();
+                if (gone) return;
                 sceneRef.current = scene;
+                scene.setPalette(paletteRef.current);
 
                 const measure = () => scene.resize(canvas.clientWidth, canvas.clientHeight);
                 const scroll = () => {
