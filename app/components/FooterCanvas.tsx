@@ -28,8 +28,8 @@ export default function FooterCanvas() {
         // Make canvas responsive to container
         const parent = canvas.parentElement;
         if (parent) {
-            canvas.width = parent.clientWidth;
-            canvas.height = parent.clientHeight;
+            canvas.width = canvas.clientWidth;
+            canvas.height = canvas.clientHeight;
         }
 
         const ctx = canvas.getContext('2d');
@@ -58,8 +58,8 @@ export default function FooterCanvas() {
                 tempCtx?.drawImage(canvas, 0, 0);
 
                 // Resize
-                canvas.width = parent.clientWidth;
-                canvas.height = parent.clientHeight;
+                canvas.width = canvas.clientWidth;
+                canvas.height = canvas.clientHeight;
 
                 // Restore drawing & settings
                 ctx.lineCap = 'round';
@@ -131,26 +131,26 @@ export default function FooterCanvas() {
     };
 
     return (
-        <div className="flex-1 w-full h-full min-h-[240px] relative mt-4 border-4 border-black group/canvas rounded-none overflow-hidden bg-white shadow-[inset_0_0_20px_rgba(0,0,0,0.05)] flex flex-col">
+        <div className="w-full h-[360px] relative mt-5 border-[3px] border-ink group/canvas overflow-hidden bg-white flex flex-col">
             {/* Toolbar */}
-            <div className="absolute top-2 right-2 z-10 flex gap-2 opacity-50 group-hover/canvas:opacity-100 transition-opacity">
+            <div className="absolute top-2 right-2 z-10 flex gap-2 ">
                 <button
                     onClick={() => setMode("draw")}
-                    className={`p-1.5 border-2 border-black ${mode === "draw" ? "bg-[var(--color-comic-yellow)]" : "bg-white"} transition-colors hover:scale-110`}
+                    className={`p-2 border-2 border-ink ${mode === "draw" ? "bg-[var(--color-comic-yellow)]" : "bg-white"} transition-colors hover:scale-110`}
                     title="Draw"
                 >
                     <PenTool size={16} className="text-black" />
                 </button>
                 <button
                     onClick={() => setMode("erase")}
-                    className={`p-1.5 border-2 border-black ${mode === "erase" ? "bg-[var(--color-comic-red)] text-white" : "bg-white text-black"} transition-colors hover:scale-110`}
+                    className={`p-2 border-2 border-ink ${mode === "erase" ? "bg-[var(--color-comic-red)] text-white" : "bg-white text-black"} transition-colors hover:scale-110`}
                     title="Eraser"
                 >
                     <Eraser size={16} className={mode === "erase" ? "text-white" : "text-black"} />
                 </button>
                 <button
                     onClick={clearCanvas}
-                    className="p-1.5 border-2 border-black bg-black text-white text-xs font-black font-[family-name:var(--font-comic)] uppercase hover:scale-110 transition-transform"
+                    className="p-2 border-2 border-ink bg-black text-white text-xs font-black font-[family-name:var(--font-comic)] uppercase hover:scale-110 transition-transform"
                     title="Clear All"
                 >
                     Clear
@@ -168,13 +168,13 @@ export default function FooterCanvas() {
                 onTouchEnd={stopDrawing}
                 onTouchCancel={stopDrawing}
                 onTouchMove={draw}
-                className={`w-full flex-1 cursor-crosshair touch-none ${mode === "erase" ? "cursor-[url('/eraser.png'),_pointer]" : ""}`}
+                className={`block w-full min-h-0 flex-1 cursor-crosshair touch-none ${mode === "erase" ? "cursor-[url('/eraser.png'),_pointer]" : ""}`}
                 style={{ touchAction: 'none' }} // Crucial for mobile drawing
             />
 
             {/* Color Palette (Bottom) */}
-            <div className="h-12 bg-gray-100 border-t-4 border-black flex items-center px-4 gap-3 overflow-x-auto select-none">
-                <span className="text-sm font-black uppercase text-gray-500 mr-2 shrink-0">INK:</span>
+            <div className="h-14 shrink-0 bg-paper border-t-[3px] border-ink flex items-center px-4 gap-3 overflow-x-auto select-none">
+                <span className="text-sm font-black uppercase text-ink mr-2 shrink-0">INK:</span>
                 {colors.map((c) => (
                     <button
                         key={c.value}

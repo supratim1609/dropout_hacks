@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Bangers, Space_Grotesk } from "next/font/google";
+import { Bangers, Hanken_Grotesk, Sofia_Sans_Extra_Condensed } from "next/font/google";
 import "./globals.css";
 import clsx from "clsx";
 import { LayoutWrapper } from "./components/LayoutWrapper";
@@ -7,15 +7,23 @@ import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import Script from "next/script";
 
+const display = Sofia_Sans_Extra_Condensed({
+  weight: ["800", "900"],
+  style: ["normal", "italic"],
+  subsets: ["latin"],
+  variable: "--ff-display",
+});
+
+const hanken = Hanken_Grotesk({
+  subsets: ["latin"],
+  variable: "--ff-body",
+});
+
+// Comic lettering, reserved for sound effects
 const bangers = Bangers({
   weight: "400",
   subsets: ["latin"],
-  variable: "--font-comic",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-body",
+  variable: "--ff-sfx",
 });
 
 export const metadata: Metadata = {
@@ -111,13 +119,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={clsx(display.variable, hanken.variable, bangers.variable)} suppressHydrationWarning>
       <body
-        className={clsx(
-          bangers.variable,
-          spaceGrotesk.variable,
-          "antialiased bg-[var(--color-comic-dark)] text-white min-h-screen selection:bg-[var(--color-comic-red)] selection:text-white cursor-none"
-        )}
+        className="min-h-screen bg-ink text-paper antialiased"
         suppressHydrationWarning
       >
         <script

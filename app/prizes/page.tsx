@@ -2,20 +2,26 @@
 
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Trophy, Gift, Award, Target, Coins, ShieldCheck, Zap, Crown, Sparkles } from "lucide-react";
+import { Trophy, Gift, Award, Target, Coins, ShieldCheck, Zap, Crown } from "lucide-react";
+import { PageHeader } from "../components/ui/PageHeader";
+import { Tilt } from "../components/ui/Tilt";
 
 const trackBounties = [
-    { track: "Web3 Dimension", sponsor: "Polygon", amount: "₹15,000", icon: <ShieldCheck />, color: "var(--color-comic-purple)", bg: "#D000FF" },
-    { track: "Cloud Realm", sponsor: "AWS/Azure", amount: "₹12,000", icon: <Target />, color: "var(--color-comic-blue)", bg: "#00D2FF" },
-    { track: "AI Universe", sponsor: "Anthropic/OpenAI", amount: "₹20,000", icon: <Zap />, color: "var(--color-comic-red)", bg: "#FF0033" },
-    { track: "Open Innovation", sponsor: "Devfolio", amount: "Swag Kits", icon: <Coins />, color: "white", bg: "#FFE600" },
+    { track: "Web3 Dimension", sponsor: "Polygon", amount: "₹15,000", icon: <ShieldCheck /> },
+    { track: "Cloud Realm", sponsor: "AWS/Azure", amount: "₹12,000", icon: <Target /> },
+    { track: "AI Universe", sponsor: "Anthropic/OpenAI", amount: "₹20,000", icon: <Zap /> },
+    { track: "Open Innovation", sponsor: "Devfolio", amount: "Swag Kits", icon: <Coins /> },
 ];
 
-// Comic starburst SVG component
-const Starburst = ({ className, color = "var(--color-comic-red)" }: { className?: string; color?: string }) => (
-    <svg className={className} viewBox="0 0 200 200" fill={color} xmlns="http://www.w3.org/2000/svg">
-        <polygon points="100,10 120,80 190,80 135,120 155,190 100,150 45,190 65,120 10,80 80,80" />
-    </svg>
+const TONES = ["bg-paper", "bg-secondary", "bg-accent", "bg-paper"];
+
+const Classified = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
+    <span className="relative inline-block">
+        <span aria-hidden="true" className={`display block select-none blur-md ${className}`}>{children}</span>
+        <span className="absolute inset-0 flex items-center justify-center">
+            <span className="cut-tag -rotate-3 whitespace-nowrap bg-ink px-4 py-2 font-display text-2xl font-black leading-none text-paper">🔒 CLASSIFIED</span>
+        </span>
+    </span>
 );
 
 // Sparkle particle for the reveal
@@ -53,7 +59,7 @@ export default function PrizesPage() {
                 {!revealed && (
                     <motion.div
                         key="reveal-overlay"
-                        className="fixed inset-0 z-[9999] flex items-center justify-center bg-black"
+                        className="fixed inset-0 z-[9999] flex items-center justify-center bg-ink"
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.8 }}
                     >
@@ -65,7 +71,7 @@ export default function PrizesPage() {
                                     initial={{ opacity: 0, scale: 0 }}
                                     animate={{ opacity: 0.15, scale: 3 }}
                                     transition={{ duration: 1.5, delay: i * 0.05 }}
-                                    className="absolute bg-[var(--color-comic-yellow)]"
+                                    className="absolute bg-[var(--color-accent)]"
                                     style={{
                                         width: "4px",
                                         height: "50%",
@@ -88,11 +94,11 @@ export default function PrizesPage() {
                                 className="relative"
                             >
                                 {/* Gift box base */}
-                                <div className="w-48 h-40 md:w-64 md:h-52 bg-[var(--color-comic-red)] border-[6px] border-black relative">
+                                <div className="w-48 h-40 md:w-64 md:h-52 bg-[var(--color-primary)] border-[6px] border-ink relative">
                                     {/* Vertical ribbon */}
-                                    <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-8 bg-[var(--color-comic-yellow)] border-x-4 border-black" />
+                                    <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-8 bg-[var(--color-accent)] border-x-4 border-ink" />
                                     {/* Horizontal ribbon */}
-                                    <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-8 bg-[var(--color-comic-yellow)] border-y-4 border-black" />
+                                    <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-8 bg-[var(--color-accent)] border-y-4 border-ink" />
                                 </div>
 
                                 {/* Gift box lid */}
@@ -102,9 +108,9 @@ export default function PrizesPage() {
                                     transition={{ type: "spring", stiffness: 150, damping: 12 }}
                                     className="absolute -top-10 -left-3 md:-left-4 w-[calc(100%+24px)] md:w-[calc(100%+32px)] origin-left"
                                 >
-                                    <div className="h-14 md:h-16 bg-[var(--color-comic-red)] border-[6px] border-black relative">
+                                    <div className="h-14 md:h-16 bg-[var(--color-primary)] border-[6px] border-ink relative">
                                         {/* Lid ribbon */}
-                                        <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-8 bg-[var(--color-comic-yellow)] border-x-4 border-black" />
+                                        <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-8 bg-[var(--color-accent)] border-x-4 border-ink" />
                                     </div>
                                     {/* Bow */}
                                     <div className="absolute -top-8 left-1/2 -translate-x-1/2 text-4xl md:text-5xl">
@@ -120,7 +126,7 @@ export default function PrizesPage() {
                                         transition={{ delay: 0.3, type: "spring", stiffness: 200 }}
                                         className="absolute top-0 left-1/2 -translate-x-1/2"
                                     >
-                                        <Trophy className="w-16 h-16 md:w-20 md:h-20 text-[var(--color-comic-yellow)] drop-shadow-[0_0_20px_rgba(255,230,0,0.8)]" fill="var(--color-comic-yellow)" />
+                                        <Trophy className="w-16 h-16 md:w-20 md:h-20 text-[var(--color-accent)] drop-shadow-[0_0_20px_rgba(255,230,0,0.8)]" fill="var(--color-accent)" />
                                     </motion.div>
                                 )}
                             </motion.div>
@@ -143,7 +149,7 @@ export default function PrizesPage() {
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: 0.6 }}
-                                className="text-center mt-8 text-white font-black font-[family-name:var(--font-comic)] text-2xl md:text-3xl uppercase tracking-wider"
+                                className="text-center mt-8 text-white font-black font-[family-name:var(--font-comic)] text-2xl md:text-3xl uppercase"
                             >
                                 {phase === "box" ? "A surprise awaits..." : "🎉 THE LOOT! 🎉"}
                             </motion.p>
@@ -152,214 +158,64 @@ export default function PrizesPage() {
                 )}
             </AnimatePresence>
 
-            <main className="min-h-screen pt-24 pb-20 px-4 md:px-8 bg-[var(--color-comic-yellow)] text-black overflow-hidden relative selection:bg-[var(--color-comic-red)]">
-                {/* Background Dots Pattern */}
-                <div className="absolute inset-0 opacity-20 pointer-events-none" style={{
-                    backgroundImage: "radial-gradient(#000 1px, transparent 1px)",
-                    backgroundSize: "20px 20px"
-                }} />
-
-
-
-                <div className="container mx-auto relative z-10 max-w-6xl">
-
-                    {/* Header */}
-                    <motion.div
-                        initial={{ opacity: 0, y: -20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="text-center mb-20 relative"
-                    >
-
-                        <div className="inline-block relative">
-                            <h1 className="text-7xl md:text-9xl font-black font-[family-name:var(--font-comic)] uppercase tracking-tighter text-black" style={{ textShadow: "5px 5px 0px var(--color-comic-red)" }}>
-                                THE LOOT
-                            </h1>
-                            <motion.div
-                                animate={{ rotate: [0, -2, 2, 0] }}
-                                transition={{ repeat: Infinity, duration: 2 }}
-                                className="absolute -top-6 right-0 md:-right-8 bg-white text-black font-black uppercase text-sm md:text-lg px-4 py-1 border-4 border-black shadow-[4px_4px_0_black] transform rotate-12 overflow-hidden"
-                            >
-                                <span className="blur-sm select-none">₹1,00,000+ IN PRIZES</span>
-                                <div className="absolute inset-0 flex items-center justify-center bg-white/60">
-                                    <span className="text-xs font-black">🔒 CLASSIFIED</span>
-                                </div>
-                            </motion.div>
-                        </div>
-                        <p className="text-lg md:text-xl font-bold mt-6 text-black/60 font-[family-name:var(--font-body)]">
-                            Hack your way to glory and take home the bounty!
+            <main className="min-h-screen overflow-hidden bg-ink text-paper">
+                <PageHeader
+                    title="THE LOOT"
+                    lead={
+                        <p className="cut-tag relative mb-5 inline-block bg-ink py-2.5 pl-4 pr-6 font-display text-2xl font-black leading-none text-paper">
+                            <span aria-hidden="true" className="select-none blur-sm">₹1,00,000+ IN PRIZES</span>
+                            <span className="absolute inset-0 flex items-center justify-center">🔒 CLASSIFIED</span>
                         </p>
-                    </motion.div>
+                    }
+                >
+                    Hack your way to glory and take home the bounty!
+                </PageHeader>
 
-                    {/* --- MAIN BOUNTIES --- */}
-                    <div className="mb-24">
-                        <div className="flex items-center gap-4 mb-12">
-                            <div className="bg-black text-white px-4 py-2 font-black font-[family-name:var(--font-comic)] text-2xl md:text-3xl uppercase rotate-[-1deg] shadow-[4px_4px_0_var(--color-comic-red)]">
-                                MAIN BOUNTIES
+                <div className="mx-auto max-w-7xl px-5 pb-28 pt-10 md:px-10 md:pt-16">
+                    <h2 className="display text-6xl md:text-8xl">MAIN BOUNTIES</h2>
+                    {/* A podium: the winner stands tallest, in the middle */}
+                    <div className="mt-10 grid items-end gap-5 text-ink md:grid-cols-[1fr_1.35fr_1fr]">
+                        <Tilt className="order-2 md:order-1">
+                            <div className="cut-a bg-secondary px-7 pb-10 pt-8 md:min-h-[24rem]">
+                                <div className="flex items-start justify-between"><span className="display text-7xl">#2</span><Award className="h-16 w-16" /></div>
+                                <h3 className="mb-6 mt-8 font-display text-4xl font-black uppercase leading-none">1st Runner Up</h3>
+                                <Classified className="text-7xl">₹30,000</Classified>
                             </div>
-                            <div className="flex-1 border-b-4 border-dashed border-black/30" />
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-end">
-                            {/* 1st Runner Up */}
-                            <motion.div
-                                initial={{ opacity: 0, y: 50 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: 0.2 }}
-                                className="order-2 md:order-1"
-                            >
-                                <div className="bg-white border-4 border-black p-8 text-center relative shadow-[8px_8px_0_black] hover:shadow-[4px_4px_0_black] hover:translate-x-1 hover:translate-y-1 transition-all group">
-                                    {/* Rank badge */}
-                                    <div className="absolute -top-5 -left-5 bg-[var(--color-comic-blue)] text-white font-black text-2xl w-14 h-14 flex items-center justify-center border-4 border-black rotate-[-6deg] shadow-[3px_3px_0_black]">
-                                        #2
-                                    </div>
-                                    {/* Halftone overlay */}
-                                    <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: "radial-gradient(#000 1.5px, transparent 1.5px)", backgroundSize: "8px 8px" }} />
-                                    <div className="w-24 h-24 mx-auto rounded-full border-4 border-black flex items-center justify-center mb-4 bg-blue-50 group-hover:scale-110 transition-transform">
-                                        <Award className="w-12 h-12 text-[var(--color-comic-blue)]" />
-                                    </div>
-                                    <h3 className="text-xl font-black font-[family-name:var(--font-comic)] uppercase mb-3 tracking-tight">1st Runner Up</h3>
-                                    <div className="relative">
-                                        <p className="text-5xl font-black font-[family-name:var(--font-comic)] blur-md select-none" style={{ textShadow: "3px 3px 0px var(--color-comic-blue)" }}>₹30,000</p>
-                                        <div className="absolute inset-0 flex items-center justify-center">
-                                            <span className="bg-[var(--color-comic-blue)] text-white font-black font-[family-name:var(--font-comic)] text-sm px-4 py-1 border-3 border-black shadow-[3px_3px_0_black] rotate-[-3deg]">🔒 CLASSIFIED</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </motion.div>
-
-                            {/* Grand Champion (Center, Elevated) */}
-                            <motion.div
-                                initial={{ opacity: 0, scale: 0.8 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                className="order-1 md:order-2 z-10 md:-mt-12"
-                            >
-                                <div className="bg-white border-[6px] border-black p-10 text-center relative shadow-[12px_12px_0_var(--color-comic-red)] hover:shadow-[6px_6px_0_var(--color-comic-red)] hover:translate-x-1 hover:translate-y-1 transition-all group">
-                                    {/* Crown banner */}
-                                    <div className="absolute -top-8 left-1/2 -translate-x-1/2">
-                                        <div className="bg-[var(--color-comic-red)] text-white px-6 py-2 font-black uppercase text-sm border-4 border-black shadow-[4px_4px_0_black] flex items-center gap-2 whitespace-nowrap">
-                                            <Crown className="w-4 h-4" /> GRAND CHAMPION <Crown className="w-4 h-4" />
-                                        </div>
-                                    </div>
-                                    {/* Rank badge */}
-                                    <div className="absolute -top-5 -left-5 bg-[var(--color-comic-red)] text-white font-black text-3xl w-16 h-16 flex items-center justify-center border-4 border-black rotate-[-6deg] shadow-[3px_3px_0_black]">
-                                        #1
-                                    </div>
-                                    {/* Halftone overlay */}
-                                    <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: "radial-gradient(#000 1.5px, transparent 1.5px)", backgroundSize: "8px 8px" }} />
-                                    {/* Corner decorations */}
-                                    <div className="absolute top-0 right-0 w-16 h-16 border-b-4 border-l-4 border-[var(--color-comic-red)] opacity-30" />
-                                    <div className="absolute bottom-0 left-0 w-16 h-16 border-t-4 border-r-4 border-[var(--color-comic-red)] opacity-30" />
-
-                                    <div className="w-32 h-32 mx-auto rounded-full border-4 border-black flex items-center justify-center mb-6 bg-[var(--color-comic-yellow)] group-hover:scale-110 transition-transform relative">
-                                        <Trophy className="w-16 h-16 text-black" />
-                                        {/* Sparkle dots around trophy */}
-                                        <div className="absolute -top-1 -right-1 w-3 h-3 bg-[var(--color-comic-red)] rounded-full animate-ping" />
-                                        <div className="absolute -bottom-1 -left-1 w-2 h-2 bg-[var(--color-comic-blue)] rounded-full animate-ping" style={{ animationDelay: "0.5s" }} />
-                                    </div>
-
-                                    <div className="relative">
-                                        <p className="text-7xl md:text-8xl font-black font-[family-name:var(--font-comic)] blur-md select-none" style={{ textShadow: "4px 4px 0px var(--color-comic-red)" }}>₹50,000</p>
-                                        <div className="absolute inset-0 flex items-center justify-center">
-                                            <span className="bg-[var(--color-comic-red)] text-white font-black font-[family-name:var(--font-comic)] text-xl px-6 py-2 border-4 border-black shadow-[4px_4px_0_black] rotate-[-3deg]">🔒 CLASSIFIED</span>
-                                        </div>
-                                    </div>
-                                    <div className="mt-4 flex items-center justify-center gap-1 text-sm font-bold text-black/50">
-                                        <Sparkles className="w-4 h-4" /> Plus exclusive merch & bragging rights <Sparkles className="w-4 h-4" />
-                                    </div>
-                                </div>
-                            </motion.div>
-
-                            {/* 2nd Runner Up */}
-                            <motion.div
-                                initial={{ opacity: 0, y: 50 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: 0.3 }}
-                                className="order-3"
-                            >
-                                <div className="bg-white border-4 border-black p-8 text-center relative shadow-[8px_8px_0_black] hover:shadow-[4px_4px_0_black] hover:translate-x-1 hover:translate-y-1 transition-all group">
-                                    {/* Rank badge */}
-                                    <div className="absolute -top-5 -left-5 bg-[var(--color-comic-purple)] text-white font-black text-2xl w-14 h-14 flex items-center justify-center border-4 border-black rotate-[-6deg] shadow-[3px_3px_0_black]">
-                                        #3
-                                    </div>
-                                    <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: "radial-gradient(#000 1.5px, transparent 1.5px)", backgroundSize: "8px 8px" }} />
-                                    <div className="w-24 h-24 mx-auto rounded-full border-4 border-black flex items-center justify-center mb-4 bg-purple-50 group-hover:scale-110 transition-transform">
-                                        <Gift className="w-12 h-12 text-[var(--color-comic-purple)]" />
-                                    </div>
-                                    <h3 className="text-xl font-black font-[family-name:var(--font-comic)] uppercase mb-3 tracking-tight">2nd Runner Up</h3>
-                                    <div className="relative">
-                                        <p className="text-5xl font-black font-[family-name:var(--font-comic)] blur-md select-none" style={{ textShadow: "3px 3px 0px var(--color-comic-purple)" }}>₹20,000</p>
-                                        <div className="absolute inset-0 flex items-center justify-center">
-                                            <span className="bg-[var(--color-comic-purple)] text-white font-black font-[family-name:var(--font-comic)] text-sm px-4 py-1 border-3 border-black shadow-[3px_3px_0_black] rotate-[-3deg]">🔒 CLASSIFIED</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </motion.div>
-                        </div>
+                        </Tilt>
+                        <Tilt className="order-1 md:order-2">
+                            <div className="cut-b relative overflow-hidden bg-accent px-8 pb-12 pt-10 md:min-h-[33rem]">
+                                <div className="dots dots-fade-tr absolute inset-0 opacity-20" />
+                                <div className="relative flex items-start justify-between"><span className="display text-[9rem]">#1</span><Trophy className="h-28 w-28" strokeWidth={1.75} /></div>
+                                <p className="relative mb-7 mt-10 flex items-center gap-3 font-display text-4xl font-black leading-none md:text-5xl"><Crown className="h-9 w-9" /> GRAND CHAMPION</p>
+                                <Classified className="text-8xl md:text-9xl">₹50,000</Classified>
+                                <p className="relative mt-7 text-lg font-bold">Plus exclusive merch &amp; bragging rights</p>
+                            </div>
+                        </Tilt>
+                        <Tilt className="order-3">
+                            <div className="cut-c bg-paper px-7 pb-10 pt-8 md:min-h-[21rem]">
+                                <div className="flex items-start justify-between"><span className="display text-7xl">#3</span><Gift className="h-16 w-16" /></div>
+                                <h3 className="mb-6 mt-8 font-display text-4xl font-black uppercase leading-none">2nd Runner Up</h3>
+                                <Classified className="text-7xl">₹20,000</Classified>
+                            </div>
+                        </Tilt>
                     </div>
 
-                    {/* --- TRACK BOUNTIES --- */}
-                    <div>
-                        <div className="flex items-center gap-4 mb-12">
-                            <div className="bg-[var(--color-comic-red)] text-white px-4 py-2 font-black font-[family-name:var(--font-comic)] text-2xl md:text-3xl uppercase rotate-[1deg] shadow-[4px_4px_0_black]">
-                                TRACK BOUNTIES
-                            </div>
-                            <div className="flex-1 border-b-4 border-dashed border-black/30" />
-                        </div>
+                    <h2 className="display mt-24 text-6xl md:text-8xl">TRACK BOUNTIES</h2>
+                    <ul className="mt-10 grid gap-1.5 bg-paper p-1.5 text-ink sm:grid-cols-2 lg:grid-cols-4">
+                        {trackBounties.map((bounty, i) => (
+                            <li key={bounty.track} className={`flex min-h-72 flex-col p-6 ${TONES[i]}`}>
+                                <span className="[&_svg]:h-12 [&_svg]:w-12">{bounty.icon}</span>
+                                <h4 className="display mt-auto pt-8 text-5xl">{bounty.track}</h4>
+                                <p className="mb-4 mt-2 text-sm font-semibold">
+                                    Sponsored by <span aria-hidden="true" className="select-none blur-[4px]">{bounty.sponsor}</span>
+                                </p>
+                                <span><Classified className="min-w-44 text-5xl">{bounty.amount}</Classified></span>
+                            </li>
+                        ))}
+                    </ul>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                            {trackBounties.map((bounty, idx) => (
-                                <motion.div
-                                    key={idx}
-                                    initial={{ opacity: 0, y: 30 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: 0.4 + idx * 0.1 }}
-                                >
-                                    <div
-                                        className="bg-white border-4 border-black p-6 relative group hover:translate-x-1 hover:translate-y-1 transition-all h-full flex flex-col"
-                                        style={{ boxShadow: `8px 8px 0 ${bounty.bg}` }}
-                                    >
-                                        {/* Halftone overlay */}
-                                        <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: "radial-gradient(#000 1.5px, transparent 1.5px)", backgroundSize: "8px 8px" }} />
-
-                                        {/* Colored top strip */}
-                                        <div className="absolute top-0 left-0 right-0 h-2" style={{ backgroundColor: bounty.bg }} />
-
-                                        {/* Icon */}
-                                        <div className="p-3 text-white border-2 border-black w-fit mb-6 mt-2 group-hover:scale-110 transition-transform" style={{ backgroundColor: bounty.bg }}>
-                                            {bounty.icon}
-                                        </div>
-
-                                        <div className="mt-auto relative z-10">
-                                            <p className="text-xs text-black/40 font-mono uppercase mb-1 font-bold tracking-wider">Sponsored by <span className="blur-[4px] select-none">{bounty.sponsor}</span></p>
-                                            <h4 className="text-xl font-black font-[family-name:var(--font-comic)] uppercase tracking-widest">{bounty.track}</h4>
-                                            <div className="relative mt-3">
-                                                <p className="text-4xl font-black font-[family-name:var(--font-comic)] blur-md select-none" style={{ textShadow: `2px 2px 0px ${bounty.bg}` }}>{bounty.amount}</p>
-                                                <div className="absolute inset-0 flex items-center justify-start">
-                                                    <span className="text-white font-black font-[family-name:var(--font-comic)] text-xs px-2 py-0.5 border-2 border-black rotate-[-3deg]" style={{ backgroundColor: bounty.bg }}>🔒 CLASSIFIED</span>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        {/* Corner accent */}
-                                        <div className="absolute bottom-0 right-0 w-10 h-10 border-t-4 border-l-4 border-black opacity-10" />
-                                    </div>
-                                </motion.div>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* Call to action */}
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ delay: 0.8 }}
-                        className="mt-24 text-center"
-                    >
-                        <a href="/" className="inline-block bg-black text-[var(--color-comic-yellow)] text-2xl font-black font-[family-name:var(--font-comic)] uppercase px-10 py-5 border-4 border-black shadow-[8px_8px_0_var(--color-comic-red)] hover:translate-x-1 hover:translate-y-1 hover:shadow-[4px_4px_0_var(--color-comic-red)] transition-all">
-                            ← RETURN TO BASE
-                        </a>
-                    </motion.div>
-
+                    {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                    <a href="/" className="btn mt-16">← RETURN TO BASE</a>
                 </div>
             </main>
         </>

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { TeamMember } from "../lib/googleSheets";
 
 interface TeamSphereProps {
@@ -9,24 +10,6 @@ interface TeamSphereProps {
     radiusScale?: number;
 }
 
-interface SphereItem {
-    type: 'image' | 'text';
-    content: string;
-    name?: string; // Added for identifying specific members
-    x: number;
-    y: number;
-    z: number;
-    scale: number;
-    opacity: number;
-    id: number;
-    effectType?: number;
-    // Physics properties for repel effect
-    dx: number;
-    dy: number;
-    dz: number;
-}
-
-// 30 unique hackathon/coding words
 const TEXT_TAGS = [
     "BUILD", "SHIP", "CODE", "HACK", "DEBUG",
     "DEPLOY", "PUSH", "MERGE", "COMMIT", "FORK",
@@ -34,389 +17,170 @@ const TEXT_TAGS = [
     "GRIND", "CAFFEINE", "3AM", "COMPILE", "EXECUTE"
 ];
 
+const LEADS = ["supratim", "diptish", "sourodeep"];
+
+/** Spread faces evenly through the tags, then lay everything on a Fibonacci sphere. */
+const arrange = (members: TeamMember[]) => {
+    const faces = members.map((m) => ({ member: m as TeamMember | null, text: m.name }));
+    const items = TEXT_TAGS.map((text) => ({ member: null as TeamMember | null, text }));
+    const gap = (items.length + faces.length) / Math.max(1, faces.length);
+    faces.forEach((face, i) => items.splice(Math.round(i * gap + gap / 2), 0, face));
+    const golden = Math.PI * (3 - Math.sqrt(5));
+    return items.map((item, i) => {
+        const y = 1 - (i / (items.length - 1)) * 2;
+        const r = Math.sqrt(1 - y * y);
+        return { ...item, x: Math.cos(golden * i) * r, y, z: Math.sin(golden * i) * r };
+    });
+};
+
 export const TeamSphere = ({ members, className = "", radiusScale = 1 }: TeamSphereProps) => {
-    const containerRef = useRef<HTMLDivElement>(null);
-    const [items, setItems] = useState<SphereItem[]>([]);
-    const [clickedItem, setClickedItem] = useState<number | null>(null);
-    const [radius, setRadius] = useState(90);
-    const [hasExploded, setHasExploded] = useState(true);
-    const [isMobile, setIsMobile] = useState(false);
+    const router = useRouter();
+    const items = useMemo(() => arrange(members), [members]);
+    const box = useRef<HTMLDivElement>(null);
+    const nodes = useRef<(HTMLElement | null)[]>([]);
+    const motion = useRef({ rx: 0.25, ry: 0, vx: 0, vy: 0, drag: false, moved: 0, px: 0, py: 0, hover: -1 });
+    const push = useRef<{ x: number; y: number }[]>([]);
+    const placed = useRef<{ x: number; y: number }[]>([]);
 
-    const rotationRef = useRef({ x: 0, y: 0 });
-    const isDraggingRef = useRef(false);
-    const isHoveringRef = useRef(false); // Track if user is hovering an item
-    const previousMouseRef = useRef({ x: 0, y: 0 });
-    const momentumRef = useRef({ x: 0.001, y: 0.001 });
-    const requestRef = useRef<number | null>(null);
-
-    // Target radius (responsive)
-    const targetRadiusRef = useRef(250);
-
-    // Responsive radius based on screen width
     useEffect(() => {
-        const handleResize = () => {
-            const width = window.innerWidth;
-            let newRadius = 250;
-            if (width < 480) {
-                newRadius = 120 * radiusScale; // Very small screens
-                setIsMobile(true);
-            } else if (width < 768) {
-                newRadius = 160 * radiusScale; // Mobile
-                setIsMobile(true);
-            } else if (width < 1024) {
-                newRadius = 200 * radiusScale; // Tablet
-                setIsMobile(false);
-            } else {
-                newRadius = 250 * radiusScale; // Desktop
-                setIsMobile(false);
-            }
-            targetRadiusRef.current = newRadius;
+        const el = box.current;
+        if (!el) return;
+        const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        push.current = items.map(() => ({ x: 0, y: 0 }));
+        placed.current = items.map(() => ({ x: 0, y: 0 }));
+        let frame = 0;
+        let grow = still ? 1 : 0.25;
 
-            // Only update active radius if already exploded
-            if (hasExplodedRef.current || radiusRef.current > 60) {
-                setRadius(newRadius);
-                radiusRef.current = newRadius;
+        // Positions are written straight to the DOM; React does not re-render per frame
+        const tick = () => {
+            const m = motion.current;
+            grow += (1 - grow) * 0.05;
+            if (!m.drag) {
+                m.rx += m.vx;
+                m.ry += m.vy + (m.hover < 0 && !still ? 0.0028 : 0);
+                m.vx *= 0.95;
+                m.vy *= 0.95;
             }
+            const radius = el.clientWidth * 0.41 * radiusScale * grow;
+            const [sx, cx, sy, cy] = [Math.sin(m.rx), Math.cos(m.rx), Math.sin(m.ry), Math.cos(m.ry)];
+            items.forEach((item, i) => {
+                const node = nodes.current[i];
+                const kick = push.current[i];
+                if (!node || !kick) return;
+                kick.x *= 0.9;
+                kick.y *= 0.9;
+                const x1 = item.x * cy - item.z * sy;
+                const z1 = item.z * cy + item.x * sy;
+                const y1 = item.y * cx - z1 * sx;
+                const z = z1 * cx + item.y * sx;
+                const x = x1 * radius + kick.x;
+                const y = y1 * radius + kick.y;
+                placed.current[i] = { x, y };
+                const hot = m.hover === i;
+                const scale = (0.78 + z * 0.34) * (hot ? 1.5 : 1);
+                node.style.transform = `translate(-50%, -50%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${scale.toFixed(3)})`;
+                node.style.opacity = hot ? "1" : (0.62 + z * 0.4).toFixed(2);
+                node.style.zIndex = String(hot ? 300 : Math.round(100 + z * 90));
+            });
+            frame = requestAnimationFrame(tick);
         };
-
-        handleResize();
-        window.addEventListener('resize', handleResize);
-        return () => window.removeEventListener('resize', handleResize);
-    }, []);
-
-    useEffect(() => {
-        const tempItems: SphereItem[] = [];
-        let idCounter = 0;
-
-        // Debug logging
-        console.log("TeamSphere members:", members);
-
-        members.forEach(member => {
-            let img = member.image;
-            console.log("Processing member:", member.name, "Image:", img);
-
-            // Removed overrides to use sheet images
-            // const lowerName = member.name.toLowerCase();
-            // if (lowerName.includes("supratim")) img = "/team/supratim.png";
-            // else if (lowerName.includes("diptish")) img = "/team/diptish.png";
-            // else if (lowerName.includes("sourodeep")) img = "/team/sourodeep.png";
-
-            tempItems.push({
-                type: 'image',
-                content: img,
-                name: member.name, // Pass the name for identification
-                x: 0, y: 0, z: 0, scale: 1, opacity: 1,
-                id: idCounter++,
-                dx: 0, dy: 0, dz: 0 // Init physics
-            });
+        const seen = new IntersectionObserver(([entry]) => {
+            cancelAnimationFrame(frame);
+            if (entry.isIntersecting) frame = requestAnimationFrame(tick);
         });
-
-        TEXT_TAGS.forEach((text) => {
-            tempItems.push({
-                type: 'text',
-                content: text,
-                x: 0, y: 0, z: 0, scale: 1, opacity: 1,
-                id: idCounter++,
-                dx: 0, dy: 0, dz: 0 // Init physics
-            });
-        });
-
-        // Shuffle
-        for (let i = tempItems.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [tempItems[i], tempItems[j]] = [tempItems[j], tempItems[i]];
-        }
-
-        const phi = Math.PI * (3 - Math.sqrt(5));
-        tempItems.forEach((item, i, arr) => {
-            const y = 1 - (i / (arr.length - 1)) * 2;
-            const radiusAtY = Math.sqrt(1 - y * y);
-            const theta = phi * i;
-            item.x = Math.cos(theta) * radiusAtY;
-            item.y = y;
-            item.z = Math.sin(theta) * radiusAtY;
-            item.scale = 0.8 + Math.random() * 0.4;
-        });
-
-        setItems(tempItems);
-    }, [members]);
-
-    const hasExplodedRef = useRef(false);
-    const radiusRef = useRef(50);
-
-    // Sync state with refs
-    useEffect(() => { hasExplodedRef.current = hasExploded; }, [hasExploded]);
-
-    useEffect(() => {
-        const animate = () => {
-            // 1. Big Bang Expansion
-            if (hasExplodedRef.current && radiusRef.current < targetRadiusRef.current) {
-                radiusRef.current += (targetRadiusRef.current - radiusRef.current) * 0.05;
-                if (Math.abs(targetRadiusRef.current - radiusRef.current) < 1) radiusRef.current = targetRadiusRef.current;
-                setRadius(radiusRef.current);
-            }
-
-            // 2. Rotation Physics (only after explosion)
-            if (hasExplodedRef.current && !isDraggingRef.current && !isHoveringRef.current) {
-                rotationRef.current.x += momentumRef.current.x;
-                rotationRef.current.y += momentumRef.current.y;
-                momentumRef.current.x *= 0.95;
-                momentumRef.current.y *= 0.95;
-                if (Math.abs(momentumRef.current.x) < 0.001) momentumRef.current.x = 0.001 * Math.sign(momentumRef.current.x || 1);
-                if (Math.abs(momentumRef.current.y) < 0.001) momentumRef.current.y = 0.001 * Math.sign(momentumRef.current.y || 1);
-            }
-            setRotationState({ ...rotationRef.current });
-
-            // 3. Repel Physics Decay
-            setItems(prevItems => {
-                let changed = false;
-                const newItems = prevItems.map(item => {
-                    if (Math.abs(item.dx) > 0.1 || Math.abs(item.dy) > 0.1 || Math.abs(item.dz) > 0.1) {
-                        changed = true;
-                        return {
-                            ...item,
-                            dx: item.dx * 0.9,
-                            dy: item.dy * 0.9,
-                            dz: item.dz * 0.9
-                        };
-                    }
-                    return item;
-                });
-                return changed ? newItems : prevItems;
-            });
-
-            requestRef.current = requestAnimationFrame(animate);
+        seen.observe(el);
+        return () => {
+            seen.disconnect();
+            cancelAnimationFrame(frame);
         };
-        requestRef.current = requestAnimationFrame(animate);
-        return () => { if (requestRef.current) cancelAnimationFrame(requestRef.current); };
-    }, []);
+    }, [items, radiusScale]);
 
-    const [rotationState, setRotationState] = useState({ x: 0, y: 0 });
-
-    const handleMouseDown = (e: React.MouseEvent) => {
-        isDraggingRef.current = true;
-        previousMouseRef.current = { x: e.clientX, y: e.clientY };
-        momentumRef.current = { x: 0, y: 0 };
+    const down = (e: React.PointerEvent) => {
+        Object.assign(motion.current, { drag: true, moved: 0, px: e.clientX, py: e.clientY, vx: 0, vy: 0 });
+    };
+    const move = (e: React.PointerEvent) => {
+        const m = motion.current;
+        if (!m.drag) return;
+        const dx = e.clientX - m.px;
+        const dy = e.clientY - m.py;
+        m.px = e.clientX;
+        m.py = e.clientY;
+        m.moved += Math.abs(dx) + Math.abs(dy);
+        m.vy = -dx * 0.005;
+        m.vx = dy * 0.005;
+        m.ry += m.vy;
+        m.rx += m.vx;
+    };
+    const up = () => {
+        motion.current.drag = false;
     };
 
-    const handleMouseMove = (e: React.MouseEvent) => {
-        if (!isDraggingRef.current) return;
-        const deltaX = e.clientX - previousMouseRef.current.x;
-        const deltaY = e.clientY - previousMouseRef.current.y;
-        previousMouseRef.current = { x: e.clientX, y: e.clientY };
-        const sensitivity = 0.005;
-        rotationRef.current.y += deltaX * sensitivity;
-        rotationRef.current.x -= deltaY * sensitivity;
-        momentumRef.current = { x: -deltaY * sensitivity, y: deltaX * sensitivity };
-    };
-
-    const handleTouchStart = (e: React.TouchEvent) => {
-        isDraggingRef.current = true;
-        previousMouseRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-        momentumRef.current = { x: 0, y: 0 };
-    };
-
-    const handleTouchMove = (e: React.TouchEvent) => {
-        if (!isDraggingRef.current) return;
-        const deltaX = e.touches[0].clientX - previousMouseRef.current.x;
-        const deltaY = e.touches[0].clientY - previousMouseRef.current.y;
-        previousMouseRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-        const sensitivity = 0.005;
-        rotationRef.current.y += deltaX * sensitivity;
-        rotationRef.current.x -= deltaY * sensitivity;
-        momentumRef.current = { x: -deltaY * sensitivity, y: deltaX * sensitivity };
-    };
-
-    const handleTouchEnd = () => { isDraggingRef.current = false; };
-    const handleMouseUp = () => { isDraggingRef.current = false; };
-    const handleMouseLeave = () => { isDraggingRef.current = false; };
-
-    const [hoveredItemId, setHoveredItemId] = useState<number | null>(null);
-
-    const handleTextClick = (e: React.MouseEvent | React.TouchEvent, item: SphereItem) => {
-        if (!hasExploded) return; // Allow bubble to trigger explosion
-        e.stopPropagation();
-        setClickedItem(item.id);
-        setTimeout(() => setClickedItem(null), 300); // Match animation duration
-    };
-
-    const handleContainerClick = (e: React.MouseEvent) => {
-        // Repel Effect
-        const rect = containerRef.current?.getBoundingClientRect();
-        if (!rect) return;
-
-        const mouseX = e.clientX - rect.left;
-        const mouseY = e.clientY - rect.top;
-        const centerX = rect.width / 2;
-        const centerY = rect.height / 2;
-
-        setItems(prev => prev.map(item => {
-            // Calculate projected position (approximate match to render logic)
-            // We need to re-calculate projection here or store it. 
-            // Storing projection in state/ref is heavy. Re-calcluating is fine.
-            const { x: rotX, y: rotY } = rotationRef.current;
-            const cosY = Math.cos(rotY);
-            const sinY = Math.sin(rotY);
-            let x1 = (item.x * cosY - item.z * sinY) * radius;
-            let z1 = (item.z * cosY + item.x * sinY) * radius;
-            const cosX = Math.cos(rotX);
-            const sinX = Math.sin(rotX);
-            let y1 = (item.y * cosX * radius) - z1 * sinX;
-
-            const itemScreenX = centerX + x1;
-            const itemScreenY = centerY + y1;
-
-            const distX = itemScreenX - mouseX;
-            const distY = itemScreenY - mouseY;
-            const dist = Math.sqrt(distX * distX + distY * distY);
-
-            // Repel force
-            const force = Math.max(0, 150 - dist) / 5; // Range 150px
-            if (force > 0) {
-                return {
-                    ...item,
-                    dx: item.dx + (distX / (dist || 1)) * force * 5,
-                    dy: item.dy + (distY / (dist || 1)) * force * 5
-                };
-            }
-            return item;
-        }));
+    /** A click scatters whatever is near it. */
+    const scatter = (e: React.MouseEvent) => {
+        const rect = box.current?.getBoundingClientRect();
+        if (!rect || motion.current.moved > 6) return;
+        const x = e.clientX - rect.left - rect.width / 2;
+        const y = e.clientY - rect.top - rect.height / 2;
+        placed.current.forEach((p, i) => {
+            const d = Math.hypot(p.x - x, p.y - y) || 1;
+            const force = Math.max(0, 170 - d) * 1.1;
+            push.current[i].x += ((p.x - x) / d) * force;
+            push.current[i].y += ((p.y - y) / d) * force;
+        });
     };
 
     return (
-        <>
-            <style jsx global>{`
-                @keyframes invert-flash {
-                    0% { filter: invert(0); }
-                    50% { filter: invert(1); }
-                    100% { filter: invert(0); }
-                }
-                @keyframes shake {
-                    0% { transform: translate(0.2px, 0.2px) rotate(0deg); }
-                    10% { transform: translate(-0.2px, -0.4px) rotate(-0.25deg); }
-                    20% { transform: translate(-0.6px, 0px) rotate(0.25deg); }
-                    30% { transform: translate(0.6px, 0.4px) rotate(0deg); }
-                    40% { transform: translate(0.2px, -0.2px) rotate(0.25deg); }
-                    50% { transform: translate(-0.2px, 0.4px) rotate(-0.25deg); }
-                    60% { transform: translate(-0.6px, 0.2px) rotate(0deg); }
-                    70% { transform: translate(0.6px, 0.2px) rotate(-0.25deg); }
-                    80% { transform: translate(-0.2px, -0.2px) rotate(0.25deg); }
-                    90% { transform: translate(0.2px, 0.4px) rotate(0deg); }
-                    100% { transform: translate(0.2px, -0.4px) rotate(-0.25deg); }
-                }
-                .animate-invert { animation: invert-flash 0.3s ease-out; }
-                .animate-shake { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) infinite; }
-            `}</style>
-
-            <div
-                ref={containerRef}
-                className={`w-full relative flex items-center justify-center perspective-1000 cursor-grab active:cursor-grabbing touch-none ${className || 'h-[300px] sm:h-[400px] md:h-[500px]'}`}
-                onMouseDown={handleMouseDown}
-                onMouseMove={handleMouseMove}
-                onMouseUp={handleMouseUp}
-                onMouseLeave={handleMouseLeave}
-                onTouchStart={handleTouchStart}
-                onTouchMove={handleTouchMove}
-                onTouchEnd={handleTouchEnd}
-                onClick={handleContainerClick}
-            >
-                <div className={`relative w-full h-full transform-style-3d flex items-center justify-center ${!hasExploded ? 'animate-shake' : ''}`}>
-                    {items.map(item => {
-                        const { x: rotX, y: rotY } = rotationState;
-                        const cosY = Math.cos(rotY);
-                        const sinY = Math.sin(rotY);
-                        let x1 = (item.x * cosY - item.z * sinY) * radius + item.dx; // Apply physics offset
-                        let z1 = (item.z * cosY + item.x * sinY) * radius + item.dz; // Apply physics offset
-
-                        const cosX = Math.cos(rotX);
-                        const sinX = Math.sin(rotX);
-                        let y1 = (item.y * cosX * radius) - z1 * sinX + item.dy; // Apply physics offset
-                        let z2 = z1 * cosX + (item.y * radius) * sinX;
-
-                        const perspectiveDiv = isMobile ? 300 : 500;
-                        const scale = (perspectiveDiv + z2) / perspectiveDiv;
-                        const opacity = (z2 + radius) / (2 * radius);
-
-                        // Check name for organiser detection (case insensitive)
-                        const lowerName = (item.name || "").toLowerCase();
-                        const isOrganiser = lowerName.includes("supratim") || lowerName.includes("diptish") || lowerName.includes("sourodeep");
-
-                        const isHovered = hoveredItemId === item.id;
-                        // Enlarge significantly if hovered (1.8x), else normal scale
-                        const visualScale = scale * item.scale * (isHovered ? 1.8 : 1);
-
-                        return (
-                            <div
-                                key={item.id}
-                                className={`absolute transition-transform duration-300 ease-out will-change-transform ${item.type === 'image' ? 'z-10' : 'z-0'}`}
-                                style={{
-                                    transform: `translate3d(${x1}px, ${y1}px, ${z2}px) scale(${visualScale})`,
-                                    opacity: isHovered ? 1 : Math.max(0.2, opacity),
-                                    zIndex: isHovered ? 2000 : Math.floor(scale * 100), // Bring to front on hover
-                                    pointerEvents: 'auto',
-                                    cursor: 'pointer'
-                                }}
-                                onClick={(e) => {
-                                    if (!hasExploded) return; // Allow bubble to trigger explosion
-
-                                    if (item.type === 'text') handleTextClick(e, item);
-                                    else if (item.type === 'image') {
-                                        e.stopPropagation();
-                                        window.location.href = '/team';
-                                    }
-                                }}
-                                onMouseEnter={() => {
-                                    if (item.type === 'image') {
-                                        isHoveringRef.current = true;
-                                        setHoveredItemId(item.id);
-                                    }
-                                }}
-                                onMouseLeave={() => {
-                                    if (item.type === 'image') {
-                                        isHoveringRef.current = false;
-                                        setHoveredItemId(null);
-                                    }
-                                }}
-                            >
-                                {item.type === 'image' ? (
-                                    <div className={`
-                                        transition-colors duration-200
-                                        ${isOrganiser
-                                            ? 'w-10 h-10 sm:w-14 sm:h-14 md:w-20 md:h-20 lg:w-24 lg:h-24 border-2 md:border-[3px] border-black shadow-[4px_4px_0_#bc13fe]'
-                                            : 'w-8 h-8 sm:w-10 sm:h-10 md:w-14 md:h-14 lg:w-16 lg:h-16 border-2 border-black shadow-[2px_2px_0_var(--color-comic-red)] sm:shadow-[3px_3px_0_var(--color-comic-red)]'}
-                                        rounded-full overflow-hidden bg-gray-300 flex items-center justify-center
-                                    `}>
-                                        {item.content ? (
-                                            <img
-                                                src={item.content}
-                                                alt="Member"
-                                                loading="lazy"
-                                                referrerPolicy="no-referrer"
-                                                className="w-full h-full object-cover"
-                                                onLoad={() => console.log("Loaded:", item.content)}
-                                                onError={(e) => {
-                                                    // Suppress console.error so Next.js doesn't show a dev overlay
-                                                    e.currentTarget.style.display = 'none';
-                                                    e.currentTarget.parentElement?.classList.add('bg-[var(--color-comic-blue)]');
-                                                }}
-                                            />
-                                        ) : (
-                                            <div className="w-full h-full bg-black" />
-                                        )}
-                                    </div>
-                                ) : (
-                                    <span
-                                        onClick={(e) => handleTextClick(e, item)}
-                                        className={`font-black font-[family-name:var(--font-comic)] text-xs sm:text-sm md:text-base lg:text-lg text-black bg-white px-1.5 sm:px-2 md:px-3 py-0.5 border sm:border-2 border-black rotate-[-5deg] shadow-[1px_1px_0_var(--color-comic-blue)] sm:shadow-[2px_2px_0_var(--color-comic-blue)] whitespace-nowrap cursor-pointer hover:scale-110 transition-transform ${clickedItem === item.id ? 'animate-invert' : ''}`}
-                                    >
-                                        {item.content}
-                                    </span>
-                                )}
-                            </div>
-                        );
-                    })}
-                </div>
-            </div>
-        </>
+        <div
+            ref={box}
+            className={`relative select-none ${className}`}
+            style={{ touchAction: "pan-y" }}
+            onPointerDown={down}
+            onPointerMove={move}
+            onPointerUp={up}
+            onPointerLeave={up}
+            onPointerCancel={up}
+            onClick={scatter}
+        >
+            {items.map((item, i) => {
+                const isLead = LEADS.some((lead) => item.text.toLowerCase().includes(lead));
+                return item.member ? (
+                    <button
+                        key={item.text + i}
+                        ref={(n) => { nodes.current[i] = n; }}
+                        aria-label={item.text}
+                        className={`absolute left-1/2 top-1/2 flex items-center justify-center overflow-hidden rounded-full border-[3px] border-ink bg-primary font-display font-black text-[var(--on-primary)] ${isLead ? "h-20 w-20 text-4xl md:h-32 md:w-32 md:text-6xl" : "h-14 w-14 text-2xl md:h-22 md:w-22 md:text-4xl"}`}
+                        onPointerEnter={(e) => { if (e.pointerType === "mouse") motion.current.hover = i; }}
+                        onPointerLeave={() => { motion.current.hover = -1; }}
+                        onClick={(e) => {
+                            if (motion.current.moved > 6) return;
+                            e.stopPropagation();
+                            router.push("/team");
+                        }}
+                    >
+                        <span aria-hidden="true" className="absolute">{item.text.charAt(0)}</span>
+                        {item.member.image && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                                src={item.member.image}
+                                alt="Member"
+                                loading="lazy"
+                                draggable={false}
+                                referrerPolicy="no-referrer"
+                                className="relative h-full w-full object-cover"
+                                onError={(e) => { e.currentTarget.style.display = "none"; }}
+                            />
+                        )}
+                    </button>
+                ) : (
+                    <span
+                        key={item.text}
+                        ref={(n) => { nodes.current[i] = n; }}
+                        className="absolute left-1/2 top-1/2 whitespace-nowrap font-display text-3xl font-black leading-none md:text-5xl"
+                    >
+                        {item.text}
+                    </span>
+                );
+            })}
+        </div>
     );
 };

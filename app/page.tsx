@@ -1,4 +1,3 @@
-import { Navbar } from "./components/Navbar";
 import { HeroSection } from "./components/HeroSection";
 import { AboutSection } from "./components/AboutSection";
 import { TimelineSection } from "./components/TimelineSection";
@@ -6,7 +5,6 @@ import { SponsorsSection } from "./components/SponsorsSection";
 import { CommunityPartnersSection } from "./components/CommunityPartnersSection";
 import { FAQSection } from "./components/FAQSection";
 import { Footer } from "./components/Footer";
-import { WebShooter } from "./components/WebShooter";
 import { getTeamData } from "./lib/googleSheets";
 import { DailyBugleModal } from "./components/DailyBugleModal";
 
@@ -20,10 +18,8 @@ export default async function Home() {
   const teamMembers = allMembers;
 
   return (
-    <main className="min-h-screen bg-[var(--color-comic-dark)] overflow-x-hidden selection:bg-[var(--color-comic-red)] selection:text-white relative">
+    <main className="min-h-screen bg-ink overflow-x-clip relative">
       <DailyBugleModal />
-      <WebShooter />
-      <Navbar />
       <HeroSection />
       <AboutSection members={teamMembers} />
       <TimelineSection />

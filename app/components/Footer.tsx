@@ -1,12 +1,10 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
 import { DanglingSpidey } from "./DanglingSpidey";
-import FooterCanvas from "./FooterCanvas";
+import { FooterWeb } from "./FooterWeb";
 import { Instagram, Twitter, Linkedin, Mail, ArrowUpRight } from "lucide-react";
-
-// (Skipping Discord icon definition to keep diff short but replacing from line 1 through the Left Panel content)
+import { Logo } from "./ui/Logo";
 
 const DiscordIcon = () => (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
@@ -14,107 +12,71 @@ const DiscordIcon = () => (
     </svg>
 );
 
+
+const links = [
+    { name: "Brand Kit", href: "#" },
+    { name: "Code of Conduct", href: "/rules" },
+    { name: "Privacy Policy", href: "/privacy" },
+];
+
+const socials = [
+    { name: "Discord", href: "https://discord.gg/hmU2TssPf9", icon: <DiscordIcon /> },
+    { name: "Instagram", href: "https://instagram.com/dropouthacks", icon: <Instagram /> },
+    { name: "LinkedIn", href: "https://linkedin.com", icon: <Linkedin /> },
+    { name: "Email", href: "mailto:hello@dropouthacks.com", icon: <Mail /> },
+    { name: "X", href: "https://x.com/dropouthacks", icon: <Twitter /> },
+];
+
 export const Footer = () => {
     return (
-        <footer className="bg-[var(--color-comic-dark)] text-white relative overflow-hidden font-[family-name:var(--font-body)] pb-12">
-            {/* Top Slanted Divider Cut */}
-            <div
-                className="absolute inset-x-0 top-0 h-16 md:h-32 bg-[var(--color-comic-yellow)] pointer-events-none z-10"
-                style={{ clipPath: "polygon(0 0, 100% 0, 100% 10%, 0 100%)" }}
-            />
-            <div
-                className="absolute inset-x-0 top-0 h-16 md:h-32 bg-[var(--color-comic-red)] pointer-events-none z-0"
-                style={{ clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 0)" }}
-            />
+        <footer className="relative overflow-hidden bg-primary text-[var(--on-primary)]">
+            <div className="relative flex min-h-[92svh] flex-col items-center justify-center overflow-hidden px-5 py-24 text-center">
+                <div className="dots dots-fade-bl absolute inset-0 text-ink opacity-25" />
+                <FooterWeb className="text-ink" />
+                <DanglingSpidey className="pointer-events-none absolute right-[7%] top-0 z-10 hidden lg:block" width={130} height={182} />
 
-            {/* Giant Dots Halftone Background Pattern */}
-            <div className="absolute inset-0 opacity-10 pointer-events-none" style={{
-                backgroundImage: "radial-gradient(#fff 4px, transparent 4px)",
-                backgroundSize: "40px 40px",
-                backgroundPosition: "0 0, 20px 20px"
-            }} />
-
-            {/* Dangling Spidey */}
-            <div className="pt-[8vw]">
-                <DanglingSpidey width={120} height={168} />
+                <p className="cut-tag relative bg-ink py-2 pl-4 pr-6 font-display text-2xl font-black uppercase leading-none text-paper md:text-3xl">Enter the Multiverse</p>
+                <a href="https://dropouthacks.devfolio.co/" target="_blank" rel="noopener noreferrer" className="group relative mt-6 block">
+                    <span
+                        className="display misprint block text-[clamp(5.6rem,25vw,27rem)] text-paper transition-transform duration-500 ease-drop group-hover:scale-[1.03]"
+                        style={{ "--misprint-a": "var(--color-ink)", "--misprint-b": "var(--color-ink)" } as React.CSSProperties}
+                    >
+                        Register.
+                    </span>
+                    <span className="btn mt-8 !text-2xl group-hover:bg-paper md:!text-3xl">
+                        Secure your spot in the timeline. <ArrowUpRight strokeWidth={3} className="shrink-0" />
+                    </span>
+                </a>
             </div>
 
-            <div className="container mx-auto px-4 relative z-20">
-
-                {/* Asymmetrical Comic Panel Grid layout */}
-                <div className="flex flex-col xl:flex-row items-stretch justify-center gap-6 mt-10 max-w-7xl mx-auto">
-
-                    {/* Left Panel: Primary Logo Block */}
-                    <div className="flex-1 bg-white text-black border-4 border-black p-6 md:p-8 relative group transform md:-rotate-1 hover:rotate-0 transition-transform shadow-[8px_8px_0_var(--color-comic-blue)] flex flex-col justify-between">
-                        {/* Halftone subtle inside */}
-                        <div className="absolute inset-0 opacity-5 pointer-events-none" style={{ backgroundImage: "radial-gradient(#000 1.5px, transparent 1.5px)", backgroundSize: "12px 12px" }} />
-
-                        <div className="relative z-10 w-full mb-6 flex justify-between items-start">
-                            <Image
-                                src="/logo.png"
-                                alt="Dropout Hacks"
-                                width={200}
-                                height={60}
-                                className="object-contain"
-                            />
-                            {/* Animated badge corner */}
-                            <div className="w-16 h-16 bg-[var(--color-comic-yellow)] rounded-full border-4 border-black flex items-center justify-center -rotate-12 animate-[spin_10s_linear_infinite] shrink-0">
-                                <span className="font-black text-xs text-center leading-tight">V1.0<br />LIVE</span>
-                            </div>
-                        </div>
-
-                        {/* Interactive Drawing Canvas */}
-                        <div className="flex-1 w-full min-h-[160px] relative z-10 flex flex-col">
-                            <FooterCanvas />
-                        </div>
-
-                        <div className="relative z-10 mt-auto">
-                            <h4 className="font-black font-[family-name:var(--font-comic)] text-xl uppercase tracking-tighter">Enter the Multiverse</h4>
-                        </div>
-
-                        {/* Decorative Top Left Strip */}
-                        <div className="absolute top-0 left-0 w-24 h-4 bg-[var(--color-comic-red)] border-b-4 border-r-4 border-black" />
+            <div className="relative bg-ink text-paper">
+                <div className="mx-auto max-w-[1560px] px-5 pb-24 pt-10 md:px-10">
+                    <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+                        <Logo width={190} />
+                        <ul className="flex flex-col gap-x-10 gap-y-4 md:flex-row">
+                            {links.map((link) => (
+                                <li key={link.name}>
+                                    <a href={link.href} className="font-display text-3xl font-black uppercase leading-none transition-colors hover:text-accent">{link.name}</a>
+                                </li>
+                            ))}
+                        </ul>
+                        <ul className="flex gap-2">
+                            {socials.map((social) => (
+                                <li key={social.name}>
+                                    <a href={social.href} aria-label={social.name} className="flex h-12 w-12 items-center justify-center bg-paper/10 transition-colors hover:bg-accent hover:text-ink">
+                                        {social.icon}
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
                     </div>
-
-                    {/* Middle Column of Smaller Stacked Panels */}
-                    <div className="flex flex-col gap-6 w-full xl:w-80">
-                        {/* Top Link Panel */}
-                        <div className="bg-[var(--color-comic-yellow)] text-black border-4 border-black p-6 relative group transform md:rotate-1 hover:rotate-0 transition-transform shadow-[6px_6px_0_#FFF]">
-                            <div className="absolute inset-0 opacity-[0.05] pointer-events-none" style={{ backgroundImage: "radial-gradient(#000 1.5px, transparent 1.5px)", backgroundSize: "12px 12px" }} />
-                            <ul className="space-y-4 font-black tracking-wider uppercase text-sm relative z-10">
-                                <li><a href="#" className="flex justify-between items-center hover:translate-x-2 transition-transform cursor-none">Brand Kit <ArrowUpRight size={18} /></a></li>
-                                <li className="border-t-2 border-dashed border-black/30 pt-4"><a href="/rules" className="flex justify-between items-center hover:translate-x-2 transition-transform cursor-none">Code of Conduct <ArrowUpRight size={18} /></a></li>
-                                <li className="border-t-2 border-dashed border-black/30 pt-4"><a href="/privacy" className="flex justify-between items-center hover:translate-x-2 transition-transform cursor-none">Privacy Policy <ArrowUpRight size={18} /></a></li>
-                            </ul>
-                        </div>
-
-                        {/* Bottom CTA Button Panel */}
-                        <div className="bg-[#b200ff] text-white border-4 border-black p-6 flex-grow flex flex-col justify-between relative group transform md:-rotate-2 hover:rotate-0 transition-transform shadow-[6px_6px_0_var(--color-comic-red)] cursor-none">
-                            <a href="https://dropouthacks.devfolio.co/" target="_blank" rel="noopener noreferrer" className="block relative z-10">
-                                <span className="font-[family-name:var(--font-comic)] font-black text-2xl uppercase tracking-tighter block mb-2 group-hover:scale-105 transition-transform origin-left">Register.</span>
-                                <p className="font-bold text-sm mb-6">Secure your spot in the timeline.</p>
-                                <ArrowUpRight strokeWidth={3} className="absolute right-0 top-0 opacity-50 w-8 h-8 group-hover:opacity-100 group-hover:-translate-y-1 group-hover:translate-x-1 transition-all" />
-                            </a>
-
-                            {/* Socials moved here */}
-                            <div className="relative z-10 mt-auto pt-4 border-t-2 border-black/20 flex gap-4 justify-between items-center">
-                                <a href="https://discord.gg/hmU2TssPf9" className="hover:text-[var(--color-comic-yellow)] transition-colors transform hover:scale-110"><DiscordIcon /></a>
-                                <a href="https://instagram.com/dropouthacks" className="hover:text-[var(--color-comic-yellow)] transition-colors transform hover:scale-110"><Instagram strokeWidth={2.5} size={22} /></a>
-                                <a href="https://linkedin.com" className="hover:text-[var(--color-comic-yellow)] transition-colors transform hover:scale-110"><Linkedin strokeWidth={2.5} size={22} /></a>
-                                <a href="mailto:hello@dropouthacks.com" className="hover:text-[var(--color-comic-yellow)] transition-colors transform hover:scale-110"><Mail strokeWidth={2.5} size={22} /></a>
-                                <a href="https://x.com/dropouthacks" className="hover:text-[var(--color-comic-yellow)] transition-colors transform hover:scale-110"><Twitter strokeWidth={2.5} size={22} /></a>
-                            </div>
-                        </div>
+                    <div className="mt-10 flex flex-col gap-3 border-t-2 border-paper/25 pt-6 text-sm font-medium text-paper/80 md:flex-row md:gap-8">
+                        <p>© {new Date().getFullYear()} Dropout Hacks.</p>
+                        <p>All rights reserved across the multiverse.</p>
+                        <p>Built with 🕸️ and ❤️ in Kolkata.</p>
+                        <p>V1.0 LIVE</p>
                     </div>
                 </div>
-
-                {/* Final Credits Row */}
-                <div className="mt-10 pt-6 max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-bold text-gray-500 tracking-wider">
-                    <p>© {new Date().getFullYear()} Dropout Hacks.</p>
-                    <p className="text-gray-400">All rights reserved across the multiverse.</p>
-                    <p className="flex items-center gap-1">Built with 🕸️ and ❤️ in Kolkata.</p>
-                </div>
-
             </div>
         </footer>
     );

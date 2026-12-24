@@ -30,59 +30,158 @@ const FALLBACK_MEMBERS: TeamMember[] = [
     {
         name: "Supratim Dhara",
         role: "Organiser",
-        image: "https://drive.google.com/uc?export=view&id=1guK9sp3xdo_zuoXy716PAFxKYdauLMyW",
+        image: "/team/supratim-dhara.jpg",
         socials: {
-            linkedin: "https://www.linkedin.com/in/supratimdhara/",
             github: "https://github.com/supratim1609",
+            linkedin: "https://www.linkedin.com/in/supratimdhara/",
             instagram: "https://www.instagram.com/dhara_apk/"
         }
     },
     {
         name: "Diptish De",
         role: "Organiser",
-        image: "https://drive.google.com/uc?export=view&id=1V2fVswuGdgzkxTm9hTsf4Nn9aft89hc_",
+        image: "/team/diptish-de.jpg",
         socials: {
-            linkedin: "https://www.linkedin.com/in/diptish-de/",
             github: "https://github.com/Diptish-De",
-            instagram: "https://www.instagram.com/diptish.verse/",
-            twitter: "https://x.com/DeDiptish"
+            linkedin: "https://www.linkedin.com/in/diptish-de/",
+            instagram: "https://www.instagram.com/diptish.verse/"
         }
     },
     {
         name: "Sourodeep Paul",
         role: "Organiser",
-        image: "https://drive.google.com/uc?export=view&id=1VV4NHC0b2h4Wm-n_37BPv751GREFv7ib",
+        image: "/team/sourodeep-paul.jpg",
         socials: {
-            linkedin: "https://linkedin.com/in/sourodeeppaul",
             github: "https://github.com/sourodeeppaul",
-            instagram: "https://instagram.com/sourodeeppaul",
-            twitter: "https://x.com/sourodeeppaul"
+            linkedin: "https://linkedin.com/in/sourodeeppaul",
+            twitter: "https://x.com/sourodeeppaul",
+            instagram: "https://instagram.com/sourodeeppaul"
+        }
+    },
+    {
+        name: "Ishita Chowdhury",
+        role: "Tech",
+        image: "/team/ishita-chowdhury.jpg",
+        socials: {
+            github: "https://github.com/IshitaChowdhury",
+            linkedin: "https://www.linkedin.com/in/ishita-chowdhury-1035bb311",
+            instagram: "https://www.instagram.com/ishita_chowdhury16"
+        }
+    },
+    {
+        name: "Koustav Singh",
+        role: "Operations",
+        image: "/team/koustav-singh.jpg",
+        socials: {
+            github: "https://github.com/koustavx08",
+            linkedin: "https://linkedin.com/in/koustavx08",
+            twitter: "https://x.com/koustavx08",
+            instagram: "https://instagram.com/koustavx08"
         }
     },
     {
         name: "Prithwisha Biswas",
-        role: "PR & Outreach",
-        image: "https://drive.google.com/uc?export=view&id=13jfUm35lo9cr8_C9WfDKTBMz5Mtvkcpj",
+        role: "PR & Corporate Relations",
+        image: "/team/prithwisha-biswas.jpg",
         socials: {
             linkedin: "https://www.linkedin.com/in/prithisha-biswas-99a2a9334",
             instagram: "https://www.instagram.com/_prithwishaa_"
         }
     },
     {
+        name: "Rosalia Biswas",
+        role: "Social Media",
+        image: "/team/rosalia-biswas.jpg",
+        socials: {
+            github: "https://github.com/Rosalia-code25",
+            linkedin: "https://www.linkedin.com/in/rosalia-biswas-7a395a381",
+            twitter: "https://x.com/rosaliaaa25",
+            instagram: "https://www.instagram.com/rosalia.biswas/"
+        }
+    },
+    {
+        name: "Shinjan Sarkar",
+        role: "Tech",
+        image: "/team/shinjan-sarkar.jpg",
+        socials: {
+            github: "https://github.com/shinjansarkar",
+            linkedin: "https://www.linkedin.com/in/shinjan-sarkar-544323251",
+            twitter: "https://x.com/shinjan_sarkar",
+            instagram: "https://www.instagram.com/shinjan_sarkar007"
+        }
+    },
+    {
+        name: "SK ARMAN",
+        role: "Operations",
+        image: "/team/sk-arman.jpg",
+        socials: {
+            github: "https://github.com/Armantech10",
+            linkedin: "https://www.linkedin.com/in/sk-arman-a27bb3306",
+            instagram: "https://www.instagram.com/armaan._here._"
+        }
+    },
+    {
+        name: "Smaranika Porel",
+        role: "PR & Corporate Relations",
+        image: "/team/smaranika-porel.jpg",
+        socials: {
+            linkedin: "https://www.linkedin.com/in/smaranika-porel-43a11b291/",
+            instagram: "https://www.instagram.com/smaranika.porel"
+        }
+    },
+    {
+        name: "Soumyajit Samanta",
+        role: "Design",
+        image: "/team/soumyajit-samanta.jpg",
+        socials: {
+            github: "https://github.com/MASKOTkun",
+            linkedin: "https://in.linkedin.com/in/soumyajit-samanta-859b8731a",
+            instagram: "https://www.instagram.com/iamursammy"
+        }
+    },
+    {
         name: "Subhayan Basak",
-        role: "Social Media Team",
-        image: "https://drive.google.com/uc?export=view&id=1ouvKWnO5sktRlWARWxvuuybcm_782xDJ",
+        role: "Social Media",
+        image: "/team/subhayan-basak.jpg",
         socials: {
             linkedin: "https://www.linkedin.com/in/subhayan-basak-356319379",
             instagram: "https://www.instagram.com/__subhayaan__"
         }
     },
     {
-        name: "Sarika Shaw",
-        role: "Organiser",
-        image: "https://drive.google.com/uc?export=view&id=1l5RHN42OFzOIDLEauQrF3Yl7mXom8h7O",
+        name: "Suparna Adhikari",
+        role: "PR & Corporate Relations",
+        image: "/team/suparna-adhikari.jpg",
         socials: {
-            linkedin: "https://www.linkedin.com/in/sarika-shaw-706424355"
+            linkedin: "https://www.linkedin.com/in/suparna-adhikari-59a599329/",
+            instagram: "https://www.instagram.com/suparna_adhikari__"
+        }
+    },
+    {
+        name: "Tannishtha Baidya",
+        role: "Social Media",
+        image: "/team/tannishtha-baidya.jpg",
+        socials: {
+            linkedin: "https://www.linkedin.com/in/tannishtha-baidya-105644275",
+            instagram: "https://www.instagram.com/chicxluv"
+        }
+    },
+    {
+        name: "Tiasha Sarkar",
+        role: "PR & Corporate Relations",
+        image: "/team/tiasha-sarkar.jpg",
+        socials: {
+            linkedin: "https://www.linkedin.com/in/tiasha-sarkar-006939367",
+            instagram: "https://www.instagram.com/def.tiasha"
+        }
+    },
+    {
+        name: "Trideep Roy",
+        role: "Operations",
+        image: "/team/trideep-roy.jpg",
+        socials: {
+            linkedin: "https://www.linkedin.com/in/trideep-roy-7b15963a4",
+            instagram: "https://www.instagram.com/trideeeeep"
         }
     }
 ];

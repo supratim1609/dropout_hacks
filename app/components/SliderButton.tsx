@@ -14,7 +14,6 @@ export const SliderButton = ({ onComplete, text = "Slide to Register" }: SliderB
     const [isDragging, setIsDragging] = useState(false);
     const [isHovered, setIsHovered] = useState(false);
     const [showInitialPulse, setShowInitialPulse] = useState(true);
-    const [isMounted, setIsMounted] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
 
     const sliderSize = 48;
@@ -22,10 +21,6 @@ export const SliderButton = ({ onComplete, text = "Slide to Register" }: SliderB
     const containerHeight = 56;
     const padding = 4;
     const maxDrag = containerWidth - sliderSize - (padding * 2);
-
-    useEffect(() => {
-        setIsMounted(true);
-    }, []);
 
     useEffect(() => {
         const timer = setTimeout(() => setShowInitialPulse(false), 5000);
@@ -106,18 +101,19 @@ export const SliderButton = ({ onComplete, text = "Slide to Register" }: SliderB
         }
     };
 
-    const showGlow = isMounted && (showInitialPulse || isHovered) && !isDragging && !isComplete;
-    const yellowColor = '#FFE600';
+    const showGlow = (showInitialPulse || isHovered) && !isDragging && !isComplete;
+    const accent = 'var(--color-accent)';
 
     return (
         <div
             ref={containerRef}
-            className="relative rounded-full overflow-hidden select-none flex items-center flex-shrink-0"
+            className="relative rounded-full overflow-hidden select-none touch-none flex items-center flex-shrink-0"
             style={{
                 width: containerWidth,
                 height: containerHeight,
-                backgroundColor: '#1e2030',
-                border: `2px solid ${yellowColor}`,
+                backgroundColor: 'var(--color-ink)',
+                border: `3px solid ${accent}`,
+                boxSizing: 'content-box',
             }}
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
@@ -127,8 +123,8 @@ export const SliderButton = ({ onComplete, text = "Slide to Register" }: SliderB
                 className="absolute inset-0 rounded-full pointer-events-none"
                 style={{
                     background: isComplete
-                        ? 'linear-gradient(90deg, #22c55e 0%, #4ade80 100%)'
-                        : 'linear-gradient(90deg, rgba(255, 230, 0, 0.2) 0%, rgba(255, 230, 0, 0.1) 100%)',
+                        ? '#16a34a'
+                        : 'color-mix(in srgb, var(--color-accent) 30%, transparent)',
                     width: sliderX + sliderSize + padding,
                     transition: isDragging ? 'none' : 'width 0.3s ease-out',
                     opacity: sliderX > 0 || isComplete ? 1 : 0,
@@ -141,9 +137,9 @@ export const SliderButton = ({ onComplete, text = "Slide to Register" }: SliderB
                 style={{ left: sliderSize + padding }}
             >
                 <span
-                    className={`font-semibold text-sm uppercase tracking-widest transition-all duration-300 whitespace-nowrap ${isComplete ? 'opacity-0' : 'opacity-100'}`}
+                    className={`font-display font-black text-[1.35rem] leading-none uppercase transition-all duration-300 whitespace-nowrap ${isComplete ? 'opacity-0' : 'opacity-100'}`}
                     style={{
-                        color: 'rgba(255, 255, 255, 0.5)'
+                        color: 'var(--color-paper)'
                     }}
                 >
                     {text}
@@ -155,19 +151,22 @@ export const SliderButton = ({ onComplete, text = "Slide to Register" }: SliderB
 
             {/* Circular slider handle */}
             <div
-                className="absolute rounded-full flex items-center justify-center z-10"
+                role="button"
+                tabIndex={0}
+                aria-label={text}
+                onKeyDown={(e) => {
+                    if (e.key !== 'Enter' && e.key !== ' ') return;
+                    e.preventDefault();
+                    onComplete();
+                }}
+                className="absolute rounded-full flex items-center justify-center z-10 -outline-offset-4 focus-visible:outline-ink"
                 style={{
                     width: sliderSize,
                     height: sliderSize,
                     left: padding,
                     cursor: isDragging ? 'grabbing' : 'grab',
-                    backgroundColor: isComplete ? '#22c55e' : yellowColor,
-                    boxShadow: isDragging
-                        ? `0 0 ${15 + (sliderX / maxDrag) * 25}px rgba(255, 230, 0, ${0.4 + (sliderX / maxDrag) * 0.5}), 0 4px 12px rgba(0,0,0,0.3)`
-                        : showGlow
-                            ? `0 0 15px rgba(255, 230, 0, 0.6), 0 4px 12px rgba(0,0,0,0.3)`
-                            : '0 4px 12px rgba(0,0,0,0.3)',
-                    transform: `translateX(${sliderX}px)`,
+                    backgroundColor: isComplete ? '#22c55e' : accent,
+                                        transform: `translateX(${sliderX}px)`,
                     transition: isDragging ? 'none' : 'transform 0.3s ease-out',
                     animation: !isDragging && !isComplete && sliderX === 0 ? 'handleNudge 1.5s ease-in-out infinite' : 'none',
                 }}

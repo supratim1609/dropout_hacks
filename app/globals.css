@@ -1,35 +1,67 @@
 @import "tailwindcss";
 
 @theme {
-  --color-comic-red: #FF0033;
-  --color-comic-blue: #00D2FF;
+  /* Inks. The first four are swapped at runtime by MultiverseContext. */
+  --color-primary: var(--color-dim-primary, #FF0033);
+  --color-secondary: var(--color-dim-secondary, #00D2FF);
+  --color-accent: var(--color-dim-accent, #FFE600);
+  --color-ink: var(--color-dim-bg, #05060f);
+  --color-paper: #f3f5fd;
+
+  /* Names used by older components */
+  --color-comic-red: var(--color-dim-primary, #FF0033);
+  --color-comic-blue: var(--color-dim-secondary, #00D2FF);
   --color-comic-purple: #D000FF;
-  --color-comic-yellow: #FFE600;
-  --color-comic-dark: #050510;
+  --color-comic-yellow: var(--color-dim-accent, #FFE600);
+  --color-comic-dark: var(--color-dim-bg, #05060f);
 
-  --font-comic: "Bangers", system-ui, sans-serif;
-  --font-body: "Space Grotesk", system-ui, sans-serif;
+  --font-display: var(--ff-display), "Arial Narrow", sans-serif;
+  --font-body: var(--ff-body), system-ui, sans-serif;
+  --font-sfx: var(--ff-sfx), system-ui, sans-serif;
+  --font-comic: var(--ff-display), "Arial Narrow", sans-serif;
 
-  --animate-glitch: glitch 1s linear infinite;
-  --animate-float: float 6s ease-in-out infinite;
-  --animate-pulse-fast: pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  --ease-drop: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 :root {
-  --background: #050510;
-  --foreground: #ffffff;
+  --color-dim-primary: #FF0033;
+  --color-dim-secondary: #00D2FF;
+  --color-dim-accent: #FFE600;
+  --color-dim-bg: #05060f;
+  --color-dim-card: rgba(10, 14, 28, 0.78);
+  --color-dim-border-glow: rgba(255, 0, 51, 0.45);
+  --color-dim-halftone: rgba(0, 210, 255, 0.22);
+  --color-dim-highlight: #00D2FF;
+  /* Text on the primary ink: white on red and purple, ink on pink and lime */
+  --on-primary: #ffffff;
+}
+
+:root[data-dimension="earth-65"],
+:root[data-dimension="earth-138"] {
+  --on-primary: var(--color-dim-bg);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
   font-family: var(--font-body);
   overflow-x: hidden;
 }
 
-@media (pointer: fine) {
+::selection {
+  background: var(--color-accent);
+  color: var(--color-ink);
+}
 
-  /* Force hide native cursor on ALL elements to prevent flickering/reappearing */
+:focus-visible {
+  outline: 3px solid var(--color-secondary);
+  outline-offset: 3px;
+}
+
+@media (pointer: fine) {
+  /* The site draws its own pointer */
   *,
   *::before,
   *::after {
@@ -37,55 +69,95 @@ body {
   }
 }
 
-/* Comic Halftone Pattern */
+/* ---------- Type ---------- */
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 0.84;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.display-section {
+  font-size: clamp(4rem, 11vw, 10.5rem);
+}
+
+/* Two ink plates printed slightly out of register */
+.misprint {
+  text-shadow: 0.028em 0.02em 0 var(--misprint-a, var(--color-primary)), -0.02em -0.012em 0 var(--misprint-b, var(--color-secondary));
+}
+
+/* ---------- Panels: comic frames are never quite square ---------- */
+
+.cut-a { clip-path: polygon(0 0, 100% 2.2%, 98.6% 100%, 1.6% 97.4%); }
+.cut-b { clip-path: polygon(1.4% 2.6%, 98.8% 0, 100% 97%, 0 100%); }
+.cut-c { clip-path: polygon(0 3%, 99% 0, 100% 100%, 1.2% 97.6%); }
+.cut-tag { clip-path: polygon(0 8%, 100% 0, calc(100% - 0.5em) 100%, 0.35em 92%); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 56px;
+  padding: 0 1.75rem;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.5rem;
+  line-height: 1;
+  text-transform: uppercase;
+  text-align: center;
+  clip-path: polygon(0 6%, 100% 0, calc(100% - 8px) 100%, 6px 94%);
+  background: var(--btn-bg, var(--color-accent));
+  color: var(--btn-fg, var(--color-ink));
+  transition: background-color 0.2s, color 0.2s, transform 0.35s var(--ease-drop);
+}
+
+.btn:hover {
+  background: var(--btn-hover-bg, var(--color-paper));
+  color: var(--btn-hover-fg, var(--color-ink));
+  transform: translateY(-2px);
+}
+
+.btn:active { transform: translateY(1px); }
+
+/* ---------- Halftone ---------- */
+
+.dots {
+  background-image: radial-gradient(circle, currentColor 22%, transparent 24%), radial-gradient(circle, currentColor 22%, transparent 24%);
+  background-size: 14px 14px;
+  background-position: 0 0, 7px 7px;
+}
+
+.dots-fade-tr { mask-image: radial-gradient(circle at 100% 0%, #000, transparent 62%); }
+.dots-fade-bl { mask-image: radial-gradient(circle at 0% 100%, #000, transparent 58%); }
+
 .bg-halftone {
-  background-image: radial-gradient(circle, var(--color-comic-dark) 20%, transparent 20%), radial-gradient(circle, var(--color-comic-dark) 20%, transparent 20%);
+  background-image: radial-gradient(circle, var(--color-dim-halftone) 22%, transparent 24%);
   background-size: 10px 10px;
-  background-position: 0 0, 5px 5px;
-  opacity: 0.3;
 }
 
-.bg-halftone-white {
-  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.1) 20%, transparent 20%), radial-gradient(circle, rgba(255, 255, 255, 0.1) 20%, transparent 20%);
-  background-size: 8px 8px;
-  background-position: 0 0, 4px 4px;
+/* ---------- Motion ---------- */
+
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+.marquee { animation: marquee var(--speed, 40s) linear infinite; }
+.marquee-reverse { animation-direction: reverse; }
+.marquee-row:hover .marquee { animation-play-state: paused; }
+
+@keyframes nudge {
+  0%, 100% { translate: 0; }
+  50% { translate: 8px; }
 }
 
-/* Custom Utilities that might get complicated in pure utility classes */
-.text-shadow-comic {
-  text-shadow: 2px 2px 0px #000000;
-}
+.hide-scrollbar { scrollbar-width: none; }
+.hide-scrollbar::-webkit-scrollbar { display: none; }
 
-.box-shadow-comic {
-  box-shadow: 4px 4px 0px 0px #000000;
-}
-
-/* Glitch Animation Keyframes */
-@keyframes glitch {
-
-  2%,
-  64% {
-    transform: translate(2px, 0) skew(0deg);
-  }
-
-  4%,
-  60% {
-    transform: translate(-2px, 0) skew(0deg);
-  }
-
-  62% {
-    transform: translate(0, 0) skew(5deg);
-  }
-}
-
-@keyframes float {
-
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-10px);
-  }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .marquee { animation: none; }
+  .marquee-row { overflow-x: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
 }
