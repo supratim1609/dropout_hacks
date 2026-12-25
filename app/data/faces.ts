@@ -27,3 +27,26 @@ export const FACES: Record<string, Face> = {
     "/team/tiasha-sarkar.jpg": { ratio: 1.334, x: 0.51, y: 0.435, size: 0.32 },
     "/team/trideep-roy.jpg": { ratio: 1.7775, x: 0.485, y: 0.508, size: 0.105 },
 };
+
+/** The team sheet links to photos on Google Drive. These are the same pictures, by Drive id, in public/team. */
+const LOCAL_COPIES: Record<string, string> = {
+    "1guK9sp3xdo_zuoXy716PAFxKYdauLMyW": "/team/supratim-dhara.jpg",
+    "1rY-ml9Nh-0ciYD6wvbt3JZaJM8dTtvrG": "/team/diptish-de.jpg",
+    "1dk3ro9abpKgO_H99vxP5Z0v5sv0shqRT": "/team/sourodeep-paul.jpg",
+    "1mgi2x5iFDsLbNPIg4CDisJpeVwwR-zE_": "/team/ishita-chowdhury.jpg",
+    "1ShhhaPM-qISSnfdaEhyLTeqvFNa6p5RF": "/team/koustav-singh.jpg",
+    "13jfUm35lo9cr8_C9WfDKTBMz5Mtvkcpj": "/team/prithwisha-biswas.jpg",
+    "15yEZepZTqjGiIHpvtVrvadQCvIBW6naN": "/team/rosalia-biswas.jpg",
+    "1St00h7TfhLw4Tua-A_bVsdeBIdAKy-uQ": "/team/shinjan-sarkar.jpg",
+    "1dj53A3EbHwORh-5XfaLSijVevnGGd8BE": "/team/sk-arman.jpg",
+    "1ueUc8PHq8SuV1BDlOoI00R-6MhgQIyy9": "/team/smaranika-porel.jpg",
+    "1zD9CHt_USjJGxIcCjgirmasLwCooyrla": "/team/soumyajit-samanta.jpg",
+    "1ouvKWnO5sktRlWARWxvuuybcm_782xDJ": "/team/subhayan-basak.jpg",
+    "1cLapSg81NCOzUOAg3UrCPcF49C15hldt": "/team/suparna-adhikari.jpg",
+    "1v0F1ude2F3wkZDfrMTZwRoGGvw_EXmgY": "/team/tannishtha-baidya.jpg",
+    "1nca3OfxEZStApk6jkVf0sZe1ZnRo-4i1": "/team/tiasha-sarkar.jpg",
+    "1_PDajuQUMl47q2Y_-V5Zq-MqUtKOpVwG": "/team/trideep-roy.jpg",
+};
+
+/** The local copy when there is one: sharper, quicker, and FACES knows how to crop it. A new photo in the sheet is used as it is. */
+export const localPhoto = (url: string) => LOCAL_COPIES[/drive\.google\.com.*[?&]id=([\w-]+)/.exec(url)?.[1] ?? ""] ?? url;

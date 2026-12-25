@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Github, Linkedin, Instagram, X } from "lucide-react";
-import { FACES } from "../data/faces";
+import { FACES, localPhoto } from "../data/faces";
 import { Web, type Catch } from "../lib/webPhysics";
 import type { TeamMember } from "../lib/googleSheets";
 
@@ -41,8 +41,6 @@ const SocialLinks = ({ name, socials }: Pick<TeamMember, "name" | "socials">) =>
 
 /** Portraits are laid out at this size and scaled, so they stay sharp when they come to the front */
 const CARD_W = 420, CARD_H = 525;
-const TONES = ["bg-secondary text-ink", "bg-primary text-[var(--on-primary)]", "bg-paper text-ink"];
-const FRAMES = ["bg-primary", "bg-secondary", "bg-paper"];
 
 const crop = (face: (typeof FACES)[string]) => {
     const ratio = CARD_H / CARD_W;
@@ -53,28 +51,65 @@ const crop = (face: (typeof FACES)[string]) => {
     return { width: pct(width), height: pct(height / ratio), left: pct(clamp(0.5 - face.x * width, 1 - width)), top: pct(clamp(0.52 - face.y * height, ratio - height) / ratio) };
 };
 
-/** Spread over the stage: rows of 5, 6 and 5 when there is width for it, otherwise fours */
-const spots = (n: number, w: number, h: number) => {
-    const wide = w >= 1024;
+/** The organisers come first in the team list. They sit in the middle: one on top, two underneath */
+const LEAD_SEATS = { wide: [2, 7, 8], narrow: [0, 1, 2] };
+const LEADS = 3;
+const LEAD_SIZE = 1.2;
+
+/** Rows of 5, 6 and 5 when there is width for it, otherwise one, two, four and then threes */
+const rowsOf = (n: number, wide: boolean) => {
     const rows: number[] = [];
     for (let left = n, r = 0; left > 0; r++) {
-        const take = Math.min(left, wide ? (r % 2 ? 6 : 5) : 4);
+        const take = Math.min(left, wide ? (r % 2 ? 6 : 5) : [1, 2, 4][r] ?? 3);
         rows.push(take);
         left -= take;
     }
-    return rows.flatMap((count, r) => Array.from({ length: count }, (_, c) => {
+    return rows;
+};
+
+/** Which seat each member takes. Whoever was sitting in an organiser's seat swaps places */
+const seatsOf = (n: number, wide: boolean) => {
+    const seats = Array.from({ length: n }, (_, i) => i);
+    (wide ? LEAD_SEATS.wide : LEAD_SEATS.narrow).forEach((seat, who) => {
+        if (seat >= n) return;
+        seats[seats.indexOf(seat)] = seats[who];
+        seats[who] = seat;
+    });
+    return seats;
+};
+
+/** Red is the organisers' alone. Everyone else is blue or white, mirrored left and right */
+const blues = (n: number, wide: boolean) => {
+    const bySeat = rowsOf(n, wide).flatMap((count, r) => Array.from({ length: count }, (_, c) => (Math.min(c, count - 1 - c) + r) % 2 === 1));
+    return seatsOf(n, wide).map((seat) => bySeat[seat]);
+};
+const frameOf = (lead: boolean, wide: boolean, narrow: boolean) => lead ? "bg-primary" : `${narrow ? "bg-secondary" : "bg-paper"} ${wide ? "lg:bg-secondary" : "lg:bg-paper"}`;
+/** The panel behind an opened card contrasts with its frame */
+const toneOf = (lead: boolean, wide: boolean, narrow: boolean) => lead ? "bg-secondary text-ink" : `${narrow ? "bg-primary text-[var(--on-primary)]" : "bg-secondary text-ink"} ${wide ? "lg:bg-primary lg:text-[var(--on-primary)]" : "lg:bg-secondary lg:text-ink"}`;
+
+/** Where every member hangs on the stage */
+const spots = (n: number, w: number, h: number) => {
+    const wide = w >= 1024;
+    const rows = rowsOf(n, wide);
+    // On phones the organisers' two rows are taller
+    const tall = rows.map((_, r) => (!wide && r < 2 ? 1.3 : 1)), all = tall.reduce((a, b) => a + b, 0);
+    const middle = tall.map((t, r) => (tall.slice(0, r).reduce((a, b) => a + b, 0) + t / 2) / all);
+    const places = rows.flatMap((count, r) => Array.from({ length: count }, (_, c) => {
         const i = r * 7 + c;
         return {
             x: w * ((c + 0.5) / count + Math.sin(i * 5.1) * (wide ? 0.016 : 0.012)),
-            y: h * ((wide ? 0.05 : 0.035) + ((r + 0.5) / rows.length) * (wide ? 0.9 : 0.9) + Math.sin(i * 3.7) * (wide ? 0.022 : 0.014)),
+            y: h * ((wide ? 0.05 : 0.035) + middle[r] * 0.9 + Math.sin(i * 3.7) * (wide ? 0.022 : 0.007)),
         };
     }));
+    return seatsOf(n, wide).map((seat) => places[seat]);
 };
 
 const WORDS = ["SNAP!", "BOING!", "WHOA!"];
 
 /** The whole team, stuck in one web. Pluck it, stretch it, tear people off it; click someone to bring them to the front. */
 export const TeamWeb = ({ members }: { members: TeamMember[] }) => {
+    const wideBlue = blues(members.length, true), narrowBlue = blues(members.length, false);
+    const photos = members.map((m) => localPhoto(m.image));
     const stage = useRef<HTMLDivElement>(null);
     const canvas = useRef<HTMLCanvasElement>(null);
     const cards = useRef<(HTMLLIElement | null)[]>([]);
@@ -141,7 +176,7 @@ export const TeamWeb = ({ members }: { members: TeamMember[] }) => {
             ratio = Math.min(W < 700 ? 2 : 1.5, window.devicePixelRatio || 1);
             paper.width = Math.round(W * ratio);
             paper.height = Math.round(H * ratio);
-            base = (W >= 1024 ? Math.min(W / 8.6, H * 0.185) : Math.min(W / 4.9, H * 0.135)) / CARD_W;
+            base = (W >= 1024 ? Math.min(W / 8.6, H * 0.185) : Math.min(W / 4.9, H * 0.095)) / CARD_W;
             web = new Web(W, H, spots(n, W, H));
             web.onSnap = (c) => say(c, 0);
             web.onLand = (c) => { if (c.loose === 0 && landed++ >= n) say(c, 1); };
@@ -207,8 +242,11 @@ export const TeamWeb = ({ members }: { members: TeamMember[] }) => {
 
         const place = (dt: number) => {
             const wide = W >= 1024;
-            const big = wide ? Math.min((H * 0.72) / CARD_H, (W * 0.36) / CARD_W) : Math.min((W * 0.62) / CARD_W, (H * 0.43) / CARD_H);
-            const fx = W * (wide ? 0.27 : 0.5), fy = H * (wide ? 0.52 : 0.34);
+            // The stage is taller than a phone; the portrait belongs in the part that shows
+            const view = wide ? H : Math.min(H, window.innerHeight);
+            const short = !wide && view < 740;
+            const big = wide ? Math.min((H * 0.72) / CARD_H, (W * 0.36) / CARD_W) : Math.min((W * 0.62) / CARD_W, (view * (short ? 0.33 : 0.43)) / CARD_H);
+            const fx = W * (wide ? 0.27 : 0.5), fy = view * (wide ? 0.52 : short ? 0.3 : 0.34);
             let moving = false;
             web.catches.forEach((c, i) => {
                 const card = cards.current[i];
@@ -226,10 +264,10 @@ export const TeamWeb = ({ members }: { members: TeamMember[] }) => {
                 const sway = still ? 0 : Math.sin(performance.now() / 900) * 2.2;
                 const x = c.x + (fx - c.x) * k, y = c.y + (fy - c.y) * k;
                 const turn = (c.tilt + c.spin + speed) * (1 - k) + (sway - 3) * k;
-                const size = base * (1 + lift[i] * 0.16 + (c.flight < 1 ? (1 - c.flight) * 1.4 : 0)) * (1 - k) + big * k;
+                const size = base * (i < LEADS ? LEAD_SIZE : 1) * (1 + lift[i] * 0.16 + (c.flight < 1 ? (1 - c.flight) * 1.4 : 0)) * (1 - k) + big * k;
                 const flat = 1 + c.squash * 0.26 * Math.cos(c.squash * 9);
                 card.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${turn.toFixed(2)}deg) scale(${(size * flat).toFixed(4)},${(size / flat).toFixed(4)})`;
-                card.style.zIndex = k > 0.01 ? "30" : c.held ? "12" : c.loose ? "11" : hovered === i ? "10" : "5";
+                card.style.zIndex = k > 0.01 ? "30" : c.held ? "12" : c.loose ? "11" : hovered === i ? "10" : i < LEADS ? "4" : "5";
                 card.style.setProperty("--k", Math.max(0, Math.min(1, k)).toFixed(3));
             });
             return moving;
@@ -349,19 +387,20 @@ export const TeamWeb = ({ members }: { members: TeamMember[] }) => {
                 {members.map((member, i) => (
                     <li key={member.name + i} ref={(el) => { cards.current[i] = el; }} className="caught">
                         <span aria-hidden="true" className="caught-thread" />
-                        <button type="button" onClick={() => show(i)} aria-haspopup="dialog" className={`caught-card ${FRAMES[i % 3]}`}>
+                        <button type="button" onClick={() => show(i)} aria-haspopup="dialog" className={`caught-card ${frameOf(i < LEADS, wideBlue[i], narrowBlue[i])}`}>
                             <span className="caught-photo">
-                                {member.image
-                                    ? <span className="absolute block" style={FACES[member.image] ? crop(FACES[member.image]) : { inset: 0 }}><Image src={member.image} alt="" fill draggable={false} sizes="(max-width: 1023px) 70vw, 640px" className="object-cover" /></span>
+                                {photos[i]
+                                    ? <span className="absolute block" style={FACES[photos[i]] ? crop(FACES[photos[i]]) : { inset: 0 }}><Image src={photos[i]} alt="" fill draggable={false} sizes="(max-width: 1023px) 70vw, 640px" className="object-cover" /></span>
                                     : <span aria-hidden="true" className="display flex h-full items-center justify-center text-[18rem] text-paper">{member.name.charAt(0)}</span>}
                             </span>
                             <span className="caught-name display">{member.name}</span>
                         </button>
+                        <span className={`caught-role ${i < LEADS ? "bg-primary text-[var(--on-primary)]" : "bg-ink text-paper"}`}>{member.role}</span>
                     </li>
                 ))}
             </ul>
             {/* Closing on a click anywhere is a shortcut; the button and Escape do the same */}
-            <div role="dialog" aria-label={person?.name} inert={open < 0} onClick={(e) => { if (!(e.target as Element).closest("a")) show(-1); }} className={`web-front ${TONES[Math.max(0, shown) % 3]}`}>
+            <div role="dialog" aria-label={person?.name} inert={open < 0} onClick={(e) => { if (!(e.target as Element).closest("a")) show(-1); }} className={`web-front ${toneOf(shown < LEADS, wideBlue[Math.max(0, shown)], narrowBlue[Math.max(0, shown)])}`}>
                 <span aria-hidden="true" className="web-rays" />
                 {person && (
                     <div key={shown} className="web-info">
